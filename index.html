@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Đặt chỗ ngồi – Hội nghị tổng kết năm</title>
+<title>Đặt chỗ ngồi – GALA DINNER</title>
 <style>
 :root{color-scheme:light;--bg:#f6f7fb;--card:#fff;--tx:#1b2333;--mu:#6b7385;--bd:#e6e9f2;--dot:#d8dcea;--stg:#e3e6f6;--stt:#3d4577;
 --ff:#dff0e3;--fs:#a9d4b4;--ft:#2f6b45;--kf:#f7d7da;--ks:#e3a5ab;--kt:#a23b48;--mf:#5b52d6;--ms:#4a41c0;--ac:#4f46c8;--gr:#1f8a4c;--rd:#c0525e;--pg:#e4f4e9;
@@ -159,7 +159,7 @@ const DEF={theater:[6,10],class:[6,10],round:[30,10],u:[6,10]};
 const LN={theater:"Hội nghị",class:"Đào tạo",round:"Bàn tròn",u:"Chữ U"};
 const LB={theater:["Số hàng","Số ghế/hàng"],class:["Số hàng bàn","Số ghế/hàng (2 ghế/bàn)"],round:["Số bàn mặc định","Số ghế mỗi bàn mới"],u:["Ghế mỗi cạnh bên","Ghế cạnh đáy"]};
 let db=null,uid=null,isAdmin=false,seats={},pick=null,popId=null,col=null,cfgDoc=null,selTb=null,selDr=null,drag=null,lockedMap={},reg=null,regs={},regLoaded=false,editing=false,gateInit=false,rcol=null,registering=false,cuid=null,memS=null;
-let cfg={type:"theater",a:6,b:10,title:"Hội nghị tổng kết năm 2026",info:"25/12/2026 · 08:00 – 11:30 | Hội trường tầng 5",open:true};
+let cfg={type:"theater",a:6,b:10,title:"GALA DINNER",info:"25/12/2026 · 08:00 – 11:30 | Hội trường tầng 5",open:true};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,Math.round(+v)||a));
 function msg(t,err){const m=$("msg");m.textContent=t;m.style.color=err?"var(--rd)":"var(--gr)"}
 try{$("n").value=localStorage.getItem("hn_name")||"";$("u").value=localStorage.getItem("hn_unit")||"";$("cd").value=localStorage.getItem("hn_code")||""}catch(e){}

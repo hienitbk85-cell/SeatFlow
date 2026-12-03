@@ -1,6 +1,6 @@
 # SeatFlow
 
-Trang đặt chỗ ngồi Hội nghị tổng kết năm (chạy trên GitHub Pages với Firebase).
+Trang đặt chỗ ngồi GALA DINNER (chạy trên GitHub Pages với Firebase).
 
 ## Thiết lập Firebase
 1. Tạo dự án tại https://console.firebase.google.com
