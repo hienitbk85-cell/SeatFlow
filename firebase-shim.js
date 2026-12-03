@@ -17,12 +17,15 @@
     var c = e.reason && e.reason.code;
     if (c && String(c).indexOf("permission-denied") >= 0) banner("Firestore từ chối quyền (kiểm tra Rules đã Publish chưa).");
   });
-  var ready = new Promise(function (res) {
+  // Trình duyệt trong Zalo/Messenger hay chặn bộ nhớ lưu phiên, nên khách dùng phiên tạm trong bộ nhớ.
+  // Riêng trang quản trị giữ phiên bình thường để đăng nhập email không bị mất sau khi tải lại.
+  var persist = location.hash === "#quan-tri" ? firebase.auth.Auth.Persistence.LOCAL : firebase.auth.Auth.Persistence.NONE;
+  var ready = Promise.resolve().then(function () { return au.setPersistence(persist); }).catch(function () {}).then(function () { return new Promise(function (res) {
     var off = au.onAuthStateChanged(function (u) {
       if (u) { off(); res(u); }
       else au.signInAnonymously().catch(function (e) { off(); banner("Không đăng nhập ẩn danh được Firebase: " + (e && e.code || e)); res(null); });
     });
-  });
+  }); });
 
   function docWrap(ref) {
     return {
