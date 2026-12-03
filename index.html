@@ -61,6 +61,7 @@ input[type=checkbox]{width:auto;margin-right:6px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:480px){.g2{grid-template-columns:1fr}}
 .btn{width:100%;margin-top:12px;padding:12px;border:0;border-radius:10px;background:var(--ac);color:#fff;font-size:15px;font-weight:600;cursor:pointer}.btn:disabled{opacity:.45;cursor:not-allowed}
 .btn.o{background:none;border:1px solid var(--bd);color:var(--tx);font-weight:500}
+.ch{flex-wrap:wrap}.ch b{white-space:nowrap}@media(min-width:900px){.w{max-width:920px}}.hint{display:none;color:var(--mu);font-size:12px;text-align:center;padding:8px 12px 0}@media(max-width:600px){.hint{display:block}}
 .msg{font-size:13px;margin-top:8px;min-height:18px}
 .list div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd);font-size:13px}.list div:last-child{border:0}
 </style></head><body><div class="w">
@@ -88,7 +89,7 @@ input[type=checkbox]{width:auto;margin-right:6px}
 
 <div class="c0" id="mapc">
   <div class="ch"><b style="font-size:18px">Sơ đồ chỗ ngồi</b><span id="hs"></span></div>
-  <div id="mapo"><div class="mapw" id="mapw"></div><div class="pop" id="pop"></div></div>
+  <div class="hint">Vuốt ngang để xem toàn bộ sơ đồ · chạm vào ghế để chọn</div><div id="mapo"><div class="mapw" id="mapw"></div><div class="pop" id="pop"></div></div>
   <div class="lg"><span><i style="background:var(--ff);border-color:var(--fs)"></i>Còn trống</span><span><i style="background:var(--kf);border-color:var(--ks)"></i>Đã khóa</span><span><i style="background:var(--mf);border-color:var(--ms)"></i>Chỗ của bạn</span><span><i style="background:var(--vf);border-color:var(--vs)"></i>Bàn VIP (khóa)</span><span><i style="background:var(--gf);border-color:var(--gs)"></i>Khách mời (khóa)</span><span><i style="background:var(--ef);border-color:var(--es)"></i>Bàn phụ (mở khi kín chỗ)</span></div>
 </div>
 
@@ -197,7 +198,7 @@ function geom(c){
 }
 function render(){
   if(cfg.type==="round"&&!Array.isArray(cfg.tables))cfg.tables=makeTables(DEF.round[0],clamp(cfg.b,2,16));if(cfg.type==="round"&&!Array.isArray(cfg.doors))cfg.doors=makeDoors();LOCK_MS=(cfg.cancelMin==null?30:cfg.cancelMin)*60000;lockedMap={};
-  const g=geom(cfg),svg=el("svg",{viewBox:"0 0 "+g.w+" "+g.h,class:em()?"edit":""});svg.style.minWidth=Math.min(g.w*.66,900)+"px";
+  const g=geom(cfg),svg=el("svg",{viewBox:"0 0 "+g.w+" "+g.h,class:em()?"edit":""});svg.style.minWidth=(window.innerWidth<=600?Math.round(g.w*0.92):0)+"px";
   g.D.forEach(d=>{if(d.img){const cp=el("clipPath",{id:"scp"},svg);el("rect",{x:d.x,y:d.y,width:d.w,height:d.h,rx:12},cp);el("image",{x:d.x,y:d.y,width:d.w,height:d.h,href:STAGE_IMG,preserveAspectRatio:"xMidYMid slice","clip-path":"url(#scp)"},svg);return}if(d.circ)el("circle",{cx:d.x,cy:d.y,r:d.r,class:d.cl},svg);else{el("rect",{x:d.x,y:d.y,width:d.w,height:d.h,rx:d.ex?11:6,class:d.cl},svg);if(d.ex){const t=el("text",{x:d.x+d.w/2,y:d.y+11,class:"exl"},svg);t.textContent=d.ex}}});
   g.T.forEach(t=>{const e=el("text",{x:t.x,y:t.y,class:t.c},svg);e.textContent=t.t});
   if(g.DR)g.DR.forEach(d=>{const o=el("g",{class:"dg"+(selDr===d.id?" selt":""),transform:"translate("+d.x+","+d.y+")"},svg);
@@ -219,7 +220,7 @@ function render(){
     else{el("rect",{x:p.x-22,y:p.y-20,width:44,height:40,rx:11,class:"ol"},o);el("rect",{x:p.x-18,y:p.y-16,width:36,height:32,rx:8,class:"sh"},o)}
     if(s||p.lk){const lk=el("g",{transform:"translate("+p.x+","+(p.y-8)+")"},o);el("rect",{x:-4.5,y:-3,width:9,height:7,rx:1.5,class:"lr"},lk);el("path",{d:"M-2.8 -3 v-2 a2.8 2.8 0 0 1 5.6 0 v2",class:"lp"},lk)}
     const x=el("text",{x:p.x,y:p.y+(s||p.lk?6:0)},o);x.textContent=p.l;o.onclick=()=>seatClick(p.id)});
-  const w=$("mapw");w.textContent="";w.appendChild(svg);
+  const w=$("mapw"),sl=w.scrollLeft;w.textContent="";w.appendChild(svg);if(!w.dataset.c&&window.innerWidth<=600){w.dataset.c=1;w.scrollLeft=Math.max(0,(w.scrollWidth-w.clientWidth)/2)}else w.scrollLeft=sl;
   $("s1").textContent=g.L.length;$("s2").textContent=nfree;$("s3").textContent=booked;
   $("hs").textContent="Bố cục "+LN[cfg.type]+" · "+g.L.length+" ghế"+(nlock?" · "+nlock+" ghế khóa":"");
   $("ti").textContent=cfg.title;document.title=cfg.title;$("inf").textContent="▣ "+cfg.info;
