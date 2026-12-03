@@ -7,10 +7,20 @@
   firebase.initializeApp(cfg);
   var fs = firebase.firestore(), au = firebase.auth();
 
+  function banner(t) {
+    var d = document.createElement("div");
+    d.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:98;background:#c0525e;color:#fff;padding:8px 12px;font:13px system-ui";
+    d.textContent = t;
+    (document.body ? Promise.resolve() : new Promise(function (r) { document.addEventListener("DOMContentLoaded", r); })).then(function () { document.body.appendChild(d); });
+  }
+  window.addEventListener("unhandledrejection", function (e) {
+    var c = e.reason && e.reason.code;
+    if (c && String(c).indexOf("permission-denied") >= 0) banner("Firestore từ chối quyền (kiểm tra Rules đã Publish chưa).");
+  });
   var ready = new Promise(function (res) {
     var off = au.onAuthStateChanged(function (u) {
       if (u) { off(); res(u); }
-      else au.signInAnonymously().catch(function () { off(); res(null); });
+      else au.signInAnonymously().catch(function (e) { off(); banner("Không đăng nhập ẩn danh được Firebase: " + (e && e.code || e)); res(null); });
     });
   });
 
