@@ -1,5 +1,16 @@
 # SeatFlow
 
-Trang đặt chỗ ngồi Hội nghị tổng kết năm.
+Trang đặt chỗ ngồi Hội nghị tổng kết năm (chạy trên GitHub Pages với Firebase).
 
-Lưu ý: dữ liệu đặt ghế, đăng ký, đăng nhập và xuất Excel chạy trên hệ thống artifact của Claude. Khi chạy ngoài Claude, trang chỉ hiển thị giao diện.
+## Thiết lập Firebase
+1. Tạo dự án tại https://console.firebase.google.com
+2. Build > Firestore Database > Create database (chế độ production).
+3. Build > Authentication > Sign-in method: bật **Anonymous** và **Email/Password**.
+4. Authentication > Users > Add user: tạo tài khoản quản trị (email + mật khẩu).
+5. Firestore > Rules: dán nội dung file `firestore.rules`, bấm Publish.
+6. Project settings > Your apps > Web (</>) > copy `firebaseConfig` vào file `firebase-config.js`.
+7. Authentication > Settings > Authorized domains: thêm `hienitbk85-cell.github.io`.
+
+## Sử dụng
+- Cán bộ: `https://hienitbk85-cell.github.io/SeatFlow/`
+- Quản trị: `https://hienitbk85-cell.github.io/SeatFlow/#quan-tri` (đăng nhập bằng email quản trị)
