@@ -70,17 +70,12 @@ input[type=checkbox]{width:auto;margin-right:6px}
 <h1 id="ti"></h1>
 <span class="pill" id="pl"><i></i><span id="plt"></span></span>
 <div class="inf" id="inf"></div>
-<div class="c0" id="vf" style="display:none"><div class="ch"><b style="font-size:18px">Đăng nhập</b><span>Bằng mã cán bộ</span></div>
- <div class="mb"><div class="pr" id="vh" style="margin-top:12px">Nhập mã cán bộ đã đăng ký để vào hệ thống.</div>
- <label>Mã cán bộ</label><input id="vc" maxlength="20" placeholder="Nhập mã cán bộ đã đăng ký" autocomplete="off">
- <label>Phòng ban</label><select id="vu"></select>
- <button class="btn" id="vb">Đăng nhập</button><button class="btn o" id="vr">Chưa đăng ký? Đăng ký mới</button><div class="msg" id="vm"></div>
- <div class="pr" style="font-size:12px">Quên mã cán bộ? Vui lòng liên hệ ban tổ chức.</div></div></div>
-<div class="c0" id="gate" style="display:none"><div class="ch"><b style="font-size:18px">Đăng ký tham dự</b><span>Bước 1/2</span></div>
- <div class="mb"><div class="pr" style="margin-top:12px">Vui lòng đăng ký thông tin. Sau khi đăng ký, bạn sẽ đăng nhập bằng mã cán bộ.</div>
- <label>Họ và tên</label><input id="gn" maxlength="60" placeholder="Nguyễn Văn A">
- <div class="g2"><div><label>Mã cán bộ</label><input id="gc" maxlength="20" placeholder="45678"></div><div><label>Phòng ban</label><select id="gu"></select></div></div>
- <button class="btn" id="gb">Đăng ký tài khoản</button><button class="btn o" id="gx" style="display:none">Hủy</button><div class="msg" id="gm"></div></div></div>
+<div class="c0" id="vf" style="display:none"><div class="ch"><b style="font-size:18px">Đăng nhập</b><span>Chọn phòng ban và tên</span></div>
+  <div class="mb"><div class="pr" style="margin-top:12px">Chọn phòng ban, sau đó chọn tên của bạn trong danh sách.</div>
+  <label>Phòng ban</label><select id="vu"></select>
+  <label>Tên cán bộ</label><select id="vn" disabled></select>
+  <button class="btn" id="vb">Đăng nhập</button><div class="msg" id="vm"></div>
+  <div class="pr" style="font-size:12px">Không thấy tên của bạn? Vui lòng liên hệ ban tổ chức.</div></div></div>
 <div class="st3" id="st3">
   <div class="sc"><div class="sl">Tổng số ghế</div><div class="sv" id="s1">0</div></div>
   <div class="sc"><div class="sl">Còn trống</div><div class="sv" id="s2" style="color:var(--gr)">0</div></div>
@@ -119,8 +114,6 @@ input[type=checkbox]{width:auto;margin-right:6px}
     <div class="pr" id="rg0" style="margin:6px 0 10px"></div>
     <div id="fm">
       <div id="sel" style="color:var(--mu)">Chọn một ghế trống trên sơ đồ</div>
-      <label>Họ và tên</label><input id="n" placeholder="Nguyễn Văn A" maxlength="60">
-      <div class="g2"><div><label>Mã cán bộ</label><input id="cd" placeholder="45678" maxlength="20"></div><div><label>Phòng ban</label><input id="u" placeholder="Hành chính nhân sự" maxlength="60"></div></div>
       <button class="btn" id="bk" disabled>Xác nhận đặt chỗ</button>
     </div>
     <div id="mi" style="display:none"><div class="pr" id="mi1"></div><button class="btn o" id="rel">Hủy đặt chỗ</button></div>
@@ -128,10 +121,10 @@ input[type=checkbox]{width:auto;margin-right:6px}
   </div>
 </div>
 
-<div class="c0" id="uc" style="display:none"><div class="ch"><b>Người dùng đã đăng ký (<span id="uct">0</span>)</b></div>
-  <div class="mb" style="padding-top:12px"><input id="us" placeholder="Tìm theo tên, mã cán bộ, phòng ban…" autocomplete="off"><div class="msg" id="um"></div><div class="list" id="ul"></div></div></div>
+<div class="c0" id="uc" style="display:none"><div class="ch"><b>Danh sách cán bộ (<span id="uct">0</span>)</b></div>
+  <div class="mb" style="padding-top:12px"><input id="us" placeholder="Tìm theo tên hoặc phòng ban…" autocomplete="off"><div class="msg" id="um"></div><div class="list" id="ul"></div></div></div>
 
-<div class="c0" id="lc" style="display:none"><div class="ch"><b>Đã đăng ký: <span id="rc">0</span> · Danh sách đã đặt (<span id="cnt">0</span>)</b></div><div class="mb list" id="ls" style="padding-top:8px"></div></div>
+<div class="c0" id="lc" style="display:none"><div class="ch"><b>Danh sách đã đặt (<span id="cnt">0</span>)</b></div><div class="mb list" id="ls" style="padding-top:8px"></div></div>
 
 <div class="c0" id="adm" style="display:none"><div class="ch"><b>Thiết kế &amp; quản trị</b><span>chỉ quản trị thấy</span></div>
   <div class="mb">
@@ -163,7 +156,6 @@ let db=null,uid=null,isAdmin=false,seats={},pick=null,popId=null,col=null,cfgDoc
 let cfg={type:"theater",a:6,b:10,title:"GALA DINNER",info:"25/12/2026 · 08:00 – 11:30 | Hội trường tầng 5",open:true};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,Math.round(+v)||a));
 function msg(t,err){const m=$("msg");m.textContent=t;m.style.color=err?"var(--rd)":"var(--gr)"}
-try{$("n").value=localStorage.getItem("hn_name")||"";$("u").value=localStorage.getItem("hn_unit")||"";$("cd").value=localStorage.getItem("hn_code")||""}catch(e){}
 const key=id=>cfg.type+"_"+id,nm=k=>k.slice(k.indexOf("_")+1),myKey=()=>Object.keys(seats).find(k=>seats[k].uid===uid);
 function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
 function geom(c){
@@ -227,7 +219,7 @@ function render(){
   $("pl").className="pill"+(cfg.open?"":" off");$("plt").textContent=cfg.open?"Đang mở đặt chỗ":"Đã đóng đặt chỗ";
   const mk=myKey();$("ind").textContent=mk?(mk.startsWith(cfg.type+"_")?seatName(nm(mk)).replace(/^Ghế /,""):nm(mk)):"—";
   $("fm").style.display=mk?"none":"block";$("mi").style.display=mk?"block":"none";
-  if(mk){const s=seats[mk];$("mi1").textContent="";[["Ghế",mk.startsWith(cfg.type+"_")?seatName(nm(mk)).replace(/^Ghế /,""):nm(mk)],["Họ tên",s.name],["Mã CB",s.code||"–"],["Phòng ban",s.unit||"–"]].forEach(r=>{const d=document.createElement("div"),b=document.createElement("b");b.textContent=r[1];d.append(r[0]+": ",b);$("mi1").appendChild(d)})}
+  if(mk){const s=seats[mk];$("mi1").textContent="";[["Ghế",mk.startsWith(cfg.type+"_")?seatName(nm(mk)).replace(/^Ghế /,""):nm(mk)],["Họ tên",s.name],["Phòng ban",s.unit||"–"]].forEach(r=>{const d=document.createElement("div"),b=document.createElement("b");b.textContent=r[1];d.append(r[0]+": ",b);$("mi1").appendChild(d)})}
   $("sel").textContent=pick?"Đang chọn: "+seatName(pick):"Chọn một ghế trống trên sơ đồ";
   $("bk").disabled=!pick||!cfg.open||!db;
   const admL=isAdmin&&location.hash==="#quan-tri",keys=(admL?Object.keys(seats):[...ids].filter(k=>seats[k])).sort((a,b)=>a.localeCompare(b,"vi",{numeric:true}));
@@ -244,16 +236,13 @@ function render(){
   $("l1").textContent=LB[cfg.type][0];$("l2").textContent=LB[cfg.type][1];
   if(isAdmin&&!["INPUT","SELECT"].includes(document.activeElement.tagName)){$("ty").value=cfg.type;$("p1").value=cfg.a;$("p2").value=cfg.b;$("at").value=cfg.title;$("ai").value=cfg.info;$("op").checked=cfg.open;$("cm").value=cfg.cancelMin==null?30:cfg.cancelMin}
   if(reg&&!sessOk())doLogout();
-  const adminMode=isAdmin&&location.hash==="#quan-tri",show=!!reg||adminMode,gateOn=(regLoaded&&!reg&&!adminMode&&registering)||editing,needV=regLoaded&&!reg&&!adminMode&&!registering&&!editing;
-  $("gate").style.display=gateOn?"block":"none";$("vf").style.display=needV?"block":"none";$("gx").style.display=gateOn?"block":"none";$("gx").textContent=editing?"Hủy":"Quay lại đăng nhập";
-  ["st3","mapc","myc"].forEach(i=>$(i).style.display=(show&&!editing)?"":"none");
-  if(gateOn&&!gateInit){gateInit=true;$("gn").value=(reg&&reg.name)||lsv("hn_name");$("gc").value=(reg&&reg.code)||lsv("hn_code");$("gu").value=(reg&&reg.unit)||lsv("hn_unit")}
-  if(!gateOn)gateInit=false;$("gc").disabled=!!editing;
-  if(reg){$("n").value=reg.name;$("cd").value=reg.code;$("u").value=reg.unit}
+  const adminMode=isAdmin&&location.hash==="#quan-tri",show=!!reg||adminMode,needV=regLoaded&&!reg&&!adminMode;
+  $("vf").style.display=needV?"block":"none";
+  ["st3","mapc","myc"].forEach(i=>$(i).style.display=show?"":"none");
   const r0=$("rg0");r0.textContent="";
-  if(reg){const b=document.createElement("b");b.textContent=reg.name;r0.append(b," · Mã CB "+reg.code+" · "+reg.unit+" ");
-    if(!myKey()){const a=document.createElement("button");a.className="btn o";a.style.cssText="width:auto;margin:0 0 0 6px;padding:2px 10px;font-size:13px";a.textContent="Sửa";a.onclick=()=>{editing=true;gateInit=false;render()};r0.appendChild(a)}const o2=document.createElement("button");o2.className="btn o";o2.style.cssText="width:auto;margin:0 0 0 6px;padding:2px 10px;font-size:13px";o2.textContent="Đăng xuất";o2.onclick=()=>{doLogout();render()};r0.appendChild(o2)}
-  $("rc").textContent=Object.keys(regs).length;$("ub").style.display=reg?"flex":"none";$("ubn").textContent=reg?reg.name+" · "+reg.code:"";renderUsers(adminMode);
+  if(reg){const b=document.createElement("b");b.textContent=reg.name;r0.append(b," · "+reg.unit+" ");
+    const o2=document.createElement("button");o2.className="btn o";o2.style.cssText="width:auto;margin:0 0 0 6px;padding:2px 10px;font-size:13px";o2.textContent="Đăng xuất";o2.onclick=()=>{doLogout();render()};r0.appendChild(o2)}
+  $("ub").style.display=reg?"flex":"none";$("ubn").textContent=reg?reg.name+" · "+reg.unit:"";renderUsers(adminMode);
   relUI();placePop();
 }
 function seatClick(id){const s=seats[key(id)];popId=id;if(!s&&!lockedMap[id]&&cfg.open&&!myKey()){pick=id;msg("")}render()}
@@ -264,7 +253,7 @@ function placePop(){
   const add=(tag,cls,txt,p)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;(p||pop).appendChild(e);return e};
   const t=add("div","pt",seatName(popId)),x=add("button",null,"×",t);x.onclick=()=>{popId=null;render()};
   if(s){const n=add("div","pn"),a=add("div","av",(s.name||"?").trim().slice(-1).toUpperCase(),n);add("span",null,s.name,n);
-    if(s.uid===uid||(isAdmin&&location.hash==="#quan-tri")){const r1=add("div","pr","Mã CB: ");add("b",null,s.code||"–",r1)}add("div","pr",s.unit||"");
+    add("div","pr",s.unit||"");
     add("div","bdg "+(s.uid===uid?"m":"k"),s.uid===uid?"Ghế của bạn":"🔒 Ghế đã được đặt");
     if((s.uid===uid&&canCancel(s))||(isAdmin&&location.hash==="#quan-tri")){const b=add("button","btn o",s.uid===uid?"Hủy đặt chỗ":"Xóa đặt chỗ");b.onclick=()=>release(key(popId))}else if(s.uid===uid){add("div","pr","Ghế đã khóa sau "+cancelMin()+" phút, không thể hủy.").style.marginTop="10px"}}
   else if(lockedMap[popId]){const lt=lockedMap[popId];add("div","bdg k","🔒 Ghế "+(lt==="vip"?"bàn VIP":lt==="extra"?"bàn phụ":"bàn khách mời")).style.margin="12px 0 0";add("div","pr",lt==="extra"?"Bàn phụ chỉ mở đặt chỗ khi tất cả ghế các bàn chính đã được đặt.":"Ghế dành riêng, không đặt được.").style.marginTop="10px"}
@@ -283,14 +272,12 @@ let exK=null;setInterval(()=>{const mk=myKey();if(!mk)return;relUI();if(LOCK_MS-
 async function release(k){const s0=seats[k];if(s0&&!canCancel(s0)&&!(isAdmin&&location.hash==="#quan-tri")){msg("Ghế đã khóa sau "+cancelMin()+" phút kể từ lúc đặt, không thể hủy.",true);render();return}try{await col.doc(k).delete();popId=null;msg("Đã hủy đặt chỗ.")}catch(e){msg("Không thực hiện được.",true)}render()}
 $("rel").onclick=()=>{const k=myKey();if(k)release(k)};
 $("bk").onclick=async()=>{
-  const name=$("n").value.trim(),unit=$("u").value.trim(),code=$("cd").value.trim();
-  if(!name||!unit||!code){msg("Vui lòng nhập họ tên, mã cán bộ và phòng ban.",true);return}
-  if(!pick)return;if(lockedMap[pick]){msg("Ghế này không được phép đặt.",true);return}if(myKey()){msg("Bạn đã đặt 1 ghế, không thể đặt thêm.",true);return}
+  const me=reg&&STAFF_BY[uid];if(!me){msg("Vui lòng đăng nhập để đặt chỗ.",true);return}const name=me.name,unit=me.unit;
+  const pk=pick;if(!pk)return;if(lockedMap[pk]){msg("Ghế này không được phép đặt.",true);return}if(myKey()){msg("Bạn đã đặt 1 ghế, không thể đặt thêm.",true);return}
   $("bk").disabled=true;
-  try{localStorage.setItem("hn_name",name);localStorage.setItem("hn_unit",unit);localStorage.setItem("hn_code",code)}catch(e){}
-  try{const r=await col.doc(key(pick)).acquire({holder:uid,data:{uid,name,code,unit,at:Date.now()}});
-    if(r&&r.acquired===false){msg(seatName(pick)+" đã có người chọn trước bạn. Vui lòng chọn ghế khác.",true);pick=null;popId=null}
-    else{msg("Đặt "+seatName(pick)+" thành công!"+(cancelMin()>0?" Bạn có "+cancelMin()+" phút để hủy, sau đó ghế sẽ bị khóa.":" Ghế đã được khóa, không thể hủy."));popId=null;pick=null}
+  try{const r=await col.doc(key(pk)).acquire({holder:uid,data:{uid,name,unit,at:Date.now()}});
+    if(r&&r.acquired===false){msg(seatName(pk)+" đã có người chọn trước bạn. Vui lòng chọn ghế khác.",true);pick=null;popId=null}
+    else{msg("Đặt "+seatName(pk)+" thành công!"+(cancelMin()>0?" Bạn có "+cancelMin()+" phút để hủy, sau đó ghế sẽ bị khóa.":" Ghế đã được khóa, không thể hủy."));popId=null;pick=null}
   }catch(e){msg("Không đặt được ghế: "+(e.message||"lỗi"),true)}
   render()};
 $("ty").onchange=()=>{const d=DEF[$("ty").value];cfg.type=$("ty").value;cfg.a=d[0];cfg.b=d[1];$("p1").value=d[0];$("p2").value=d[1];pick=popId=null;render()};
@@ -299,18 +286,18 @@ const ch=()=>{cfg.type=$("ty").value;cfg.a=clamp($("p1").value,1,26);cfg.b=clamp
 $("sv").onclick=async()=>{ch();try{await cfgDoc.set(JSON.parse(JSON.stringify(cfg)));msg("Đã lưu cấu hình.")}catch(e){msg("Không lưu được (cần quyền quản trị).",true)}};
 $("xl").onclick=async()=>{
   const sf=v=>{v=String(v==null?"":v);return /^[=+\-@\t\r]/.test(v)?"'"+v:v};
-  const rows=[["STT","Ghế","Bố cục","Họ và tên","Mã cán bộ","Phòng ban","Thời gian đặt"]];
+  const rows=[["STT","Ghế","Bố cục","Họ và tên","Phòng ban","Thời gian đặt"]];
   Object.keys(seats).sort((a,b)=>a.localeCompare(b,"vi",{numeric:true})).forEach(k=>{const s=seats[k],i=k.indexOf("_");
-    rows.push([rows.length,seatName(k.slice(i+1)),LN[k.slice(0,i)]||k.slice(0,i),sf(s.name),sf(s.code),sf(s.unit),s.at?new Date(s.at).toLocaleString("vi-VN"):""])});
-  if(rows.length<2&&!Object.keys(regs).length){msg("Chưa có ai đăng ký hoặc đặt ghế.",true);return}
+    rows.push([rows.length,seatName(k.slice(i+1)),LN[k.slice(0,i)]||k.slice(0,i),sf(s.name),sf(s.unit),s.at?new Date(s.at).toLocaleString("vi-VN"):""])});
   const dl=await claude.use("downloads");if(!dl){msg("Không tải được file ở chế độ xem này.",true);return}
   try{
     if(!window.XLSX)throw{code:"rejected_extension"};
-    const ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=[6,10,12,26,14,28,20].map(w=>({wch:w}));
+    const ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=[6,18,12,26,30,20].map(w=>({wch:w}));
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Danh sách đặt ghế");
-    const rr=[["STT","Họ và tên","Mã cán bộ","Phòng ban","Thời gian đăng ký","Ghế đã đặt"]];
-    Object.values(regs).sort((a,b)=>(a.at||0)-(b.at||0)).forEach(r=>{const k=Object.keys(seats).find(x=>seats[x].uid===r.uid);rr.push([rr.length,sf(r.name),sf(r.code),sf(r.unit),r.at?new Date(r.at).toLocaleString("vi-VN"):"",k?seatName(nm(k)):""])});
-    const w2=XLSX.utils.aoa_to_sheet(rr);w2["!cols"]=[6,26,14,28,20,12].map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,w2,"Danh sách đăng ký");
+    const seatOf={};Object.keys(seats).forEach(k=>{seatOf[seats[k].uid]=k});
+    const rr=[["STT","Phòng ban","Họ và tên","Ghế đã đặt","Thời gian đặt"]];
+    STAFF.forEach(r=>{const k=seatOf[r.uid];rr.push([rr.length,sf(r.unit),sf(r.name),k?seatName(nm(k)):"",k&&seats[k].at?new Date(seats[k].at).toLocaleString("vi-VN"):""])});
+    const w2=XLSX.utils.aoa_to_sheet(rr);w2["!cols"]=[6,30,26,18,20].map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,w2,"Danh sách cán bộ");
     await dl.save({filename:"danh-sach-dat-ghe.xlsx",data:XLSX.write(wb,{bookType:"xlsx",type:"array"})});msg("Đã tải file Excel.")
   }catch(e){
     if(e&&(e.code==="rejected_extension"||e.code==="extension_not_enabled")){
@@ -319,56 +306,41 @@ $("xl").onclick=async()=>{
     }else msg(e&&e.code==="declined"?"Bạn đã hủy tải file.":"Không tải được file.",true)}
 };
 window.addEventListener("resize",placePop);window.addEventListener("hashchange",render);
-const lsv=k=>{try{return localStorage.getItem(k)||""}catch(e){return""}};
-function gmsg(t,err){const m=$("gm");m.textContent=t;m.style.color=err?"var(--rd)":"var(--gr)"}
-const IDLE=30*60000;let vFail=0,vLock=0;
-const norm=c=>String(c||"").trim().toUpperCase(),cbUid=c=>"cb_"+norm(c).replace(/[^A-Z0-9_-]/g,"");
-function sessSet(code){memS={code:norm(code),t:Date.now()};try{sessionStorage.setItem("hn_sess",JSON.stringify(memS))}catch(e){}}
-function sessGet(){let o=memS;try{const j=JSON.parse(sessionStorage.getItem("hn_sess")||"null");if(j&&j.code&&(!o||j.t>o.t))o=j}catch(e){}return o}
+const ROSTER=[["Khách Hàng Doanh Nghiệp","Nguyễn Thị Ngợi"],["Khách Hàng Doanh Nghiệp","Nguyễn Văn Chiến"],["Khách Hàng Doanh Nghiệp","Lê Thị Cẩm Vân"],["Khách Hàng Doanh Nghiệp","Nguyễn Thị Huyền Phương"],["Khách Hàng Doanh Nghiệp","Lê Đình Hoan"],["Khách Hàng Doanh Nghiệp","Nguyễn Tuấn Anh"],["Khách Hàng Doanh Nghiệp","Từ Tiến Quang"],["Khách Hàng Doanh Nghiệp","Nguyễn Thị Minh Hằng"],["Khách Hàng Doanh Nghiệp","Võ Tấn Thuận"],["Khách Hàng Doanh Nghiệp","Võ Khánh Lê"],["Khách Hàng Bán Lẻ","Nguyễn Thị Hạnh"],["Khách Hàng Bán Lẻ","Bùi Tuấn Ngọc"],["Khách Hàng Bán Lẻ","Võ Thị Thu Thúy"],["Khách Hàng Bán Lẻ","Võ Thị Mai Linh"],["Khách Hàng Bán Lẻ","Nguyễn Thị Phương Thanh"],["Khách Hàng Bán Lẻ","Nguyễn Thị Hoài Thanh"],["Khách Hàng Bán Lẻ","Hoàng Quốc Tuấn"],["Khách Hàng Bán Lẻ","Đoàn Huy Hoàng"],["Khách Hàng Bán Lẻ","Võ Thái Hà"],["Khách Hàng Bán Lẻ","Hoàng Anh Pháp"],["Khách Hàng Bán Lẻ","Ngô Bảo Hoàng"],["Khách Hàng Bán Lẻ","Hoàng Đình Vũ"],["Khách Hàng Bán Lẻ","Phan Tất Hoàng"],["Khách Hàng Bán Lẻ","Nguyễn Thị Kiều Trang"],["Khách Hàng Bán Lẻ","Ngô Thị Hương"],["Khách Hàng Bán Lẻ","Nguyễn Mạnh Hùng"],["Khách Hàng Bán Lẻ","Nguyễn Văn Nghĩa"],["Khách Hàng Bán Lẻ","Nguyễn Tiến Đạt"],["Khách Hàng Bán Lẻ","Nguyễn Mỹ Dung"],["Khách Hàng Bán Lẻ","Trương Huy Hoàng"],["Khách Hàng Bán Lẻ","Đặng Thị Như"],["Khách Hàng Bán Lẻ","Đào Hào Hiệp"],["Khách Hàng Bán Lẻ","Nguyễn Thị Khánh Quyên"],["Khách Hàng Bán Lẻ","Trần Thị Mơ"],["Khách Hàng Bán Lẻ","Trịnh Phương Trinh"],["Khách Hàng Bán Lẻ","Nguyễn Thị Ngọc Ánh"],["Khách Hàng Bán Lẻ","Trần Hoàng Anh"],["Khách Hàng Bán Lẻ","Kiều Thế Thuận"],["Khách Hàng Bán Lẻ","Trần Sỹ Nam"],["Khách Hàng Bán Lẻ","Lê Nguyễn Trà Giang"],["Khách Hàng Bán Lẻ","Nguyễn Thế Tiến"],["Khách Hàng Bán Lẻ","Lê Thùy Dương"],["Dịch Vụ Khách Hàng","Nguyễn Thị Thúy Hằng"],["Dịch Vụ Khách Hàng","Vũ Thị Phương"],["Dịch Vụ Khách Hàng","Đinh Thị Lâm Hà"],["Dịch Vụ Khách Hàng","Hồ Thị Mai Hoa"],["Dịch Vụ Khách Hàng","Lê Thị Mai"],["Dịch Vụ Khách Hàng","Phạm Thị Hồng Hạnh"],["Dịch Vụ Khách Hàng","Nguyễn Hương Lam"],["Dịch Vụ Khách Hàng","Trần Thị Quỳnh Trang"],["Dịch Vụ Khách Hàng","Nguyễn Thị Mai Phương"],["Dịch Vụ Khách Hàng","Nguyễn Thị Trang Nhung"],["Dịch Vụ Khách Hàng","Trần Thị Cẩm Nhung"],["Dịch Vụ Khách Hàng","Tô Thị Mỹ Duyên"],["Dịch Vụ Khách Hàng","Bùi Thị Xuân Nhi"],["Dịch Vụ Khách Hàng","Nguyễn Hà Phương"],["Dịch Vụ Khách Hàng","Lê Thị Khánh Linh"],["Dịch Vụ Khách Hàng","Nguyễn Phương Linh"],["Dịch Vụ Khách Hàng","Hồ Thị Mỹ"],["Dịch Vụ Khách Hàng","Nguyễn Thị Vân Khánh"],["Dịch Vụ Khách Hàng","Nguyễn Minh Thái"],["Dịch Vụ Khách Hàng","Nguyễn Thị Mai Linh"],["Kế toán","Hoàng Thị Ngọc Thảo"],["Kế toán","Trần Thị Thanh Tâm"],["Kế toán","Trần Thanh Hoa"],["Kế toán","Nguyễn Xuân Dũng"],["Kế toán","Thái Bá Đạt"],["Kế toán","Nguyễn Thị Thúy"],["Kế toán","Từ Thị Yến Nhi"],["Hành Chính Nhân Sự","Nguyễn Thị Ngọc Hà"],["Hành Chính Nhân Sự","Biện Quang Đạt"],["Hành Chính Nhân Sự","Lê Thị Việt"],["Hành Chính Nhân Sự","Nguyễn Kiên Cường"],["Hành Chính Nhân Sự","Phan Việt Hưng"],["Hành Chính Nhân Sự","Đoàn Tất Hiển"],["Hành Chính Nhân Sự","Lê Thị Hồng Nhung"],["Hành Chính Nhân Sự","Phan Thị Diệu Thúy"],["Hành Chính Nhân Sự","Nguyễn Hữu Thắng"],["Hành Chính Nhân Sự","Nguyễn Văn Long"],["Hành Chính Nhân Sự","Nguyễn Xuân Phi"],["Hành Chính Nhân Sự","Hoàng Trọng Chiến"],["Hành Chính Nhân Sự","Lê Khánh Hiền"],["Hành Chính Nhân Sự","Nguyễn Thị Minh Nguyệt"],["Ngân Quỹ","Nguyễn Thị Thanh Thúy"],["Ngân Quỹ","Nguyễn Thị Huyền Trân"],["Ngân Quỹ","Lê Thị Lài"],["Ngân Quỹ","Nguyễn Thị Lài"],["Ngân Quỹ","Lê Trung Kiên"],["Quản Lý Nợ","Phạm Hồng Sơn"],["Quản Lý Nợ","Uông Thị Thanh Bình"],["Quản Lý Nợ","Nguyễn Thị Thanh Vân"],["Quản Lý Nợ","Phạm Văn Đông"],["Quản Lý Nợ","Mai Thị Nga"],["Quản Lý Nợ","Mai Văn Tuấn"],["Quản Lý Nợ","Trần Thị Hà Nhuận"],["Quản Lý Nợ","Nguyễn Thị Hương"],["Quản Lý Nợ","Trần Đặng Công"],["Quản Lý Nợ","Lê Thị Thu Ngọc"],["Quản Lý Nợ","Võ Hữu Trường"],["Quản Lý Nợ","Phạm Thị Tú Anh"],["Quản Lý Nợ","Nguyễn Thị Tuyết Mai"],["Quản Lý Nợ","Hoàng Thị Thanh Thủy"],["Quản Lý Nợ","Phan Thị Hương Ly"],["Quản Lý Nợ","Nguyễn Thị Huyền Trang"],["Quản Lý Nợ","Nguyễn Thị Việt Hà"],["Quản Lý Nợ","Nguyễn Lệ Thủy"],["Quản Lý Nợ","Phan Thúy Ngọc"],["Quản Lý Nợ","Đặng Thị Quỳnh Chi"],["Ban xử lý KCTD CVĐ","Nguyễn Thị Lệ Quyên"],["Ban xử lý KCTD CVĐ","Võ Xuân Tùng"],["Ban xử lý KCTD CVĐ","Trần Thanh Hiệp"],["Ban xử lý KCTD CVĐ","Trịnh Sỹ Nam"],["Ban xử lý KCTD CVĐ","Nguyễn Văn Hoàn"],["Ban xử lý KCTD CVĐ","Hồ Công Khánh"],["Ban xử lý KCTD CVĐ","Cao Tống Quân"],["Ban xử lý KCTD CVĐ","Ngô Trọng Quý"],["Ban xử lý KCTD CVĐ","Bùi Hoàng Đức"],["PGD Kỳ Anh","Nguyễn Hữu Quân"],["PGD Kỳ Anh","Phạm Thanh Dương"],["PGD Kỳ Anh","Nguyễn Thị Thanh Lê"],["PGD Kỳ Anh","Trần Thị Bích Hòe"],["PGD Kỳ Anh","Lê Thị Thùy Dương"],["PGD Kỳ Anh","Trần Thị Thanh Tâm"],["PGD Kỳ Anh","Chu Lê Lâm"],["PGD Kỳ Anh","Nguyễn Thị Khánh Linh"],["PGD Kỳ Anh","Lê Quang Anh"],["PGD Kỳ Anh","Dương Thùy Dung"],["PGD Kỳ Anh","Phạm Thị Tùng"],["PGD Kỳ Anh","Võ Thị Thu Nguyệt"],["PGD Kỳ Anh","Thiều Thị Tuyết"],["PGD Kỳ Anh","Nguyễn Văn Nghị"],["PGD Vũng Áng","Nguyễn Xuân Hoàng"],["PGD Vũng Áng","Đàm Xuân Hải"],["PGD Vũng Áng","Trần Khánh Công"],["PGD Vũng Áng","Nguyễn Thị Thắm"],["PGD Vũng Áng","Lâm Thị Cẩm Nhung"],["PGD Vũng Áng","Phan Thị Hạ Vi"],["PGD Vũng Áng","Phạm Đức Thọ"],["PGD Vũng Áng","Lê Thị Thanh Nhàn"],["PGD Cẩm Xuyên","Trần Thị Tuyết"],["PGD Cẩm Xuyên","Đặng Thị Thủy Hải"],["PGD Cẩm Xuyên","Nguyễn Minh Quyết"],["PGD Cẩm Xuyên","Nguyễn Thị Trinh"],["PGD Cẩm Xuyên","Nguyễn Thị Thúy Anh"],["PGD Cẩm Xuyên","Trần Thị Hoài Linh"],["PGD Cẩm Xuyên","Nguyễn Minh Khương Duy"],["PGD Cẩm Xuyên","Lê Văn Minh"],["PGD Cẩm Xuyên","Đậu Bảo Nhung"],["PGD Cẩm Xuyên","Trần Lê Trường Giang"],["PGD Cẩm Xuyên","Chu Tất Thành"],["PGD Cẩm Xuyên","Nguyễn Hương Giang"],["PGD Tân Giang","Lê Thị Nhàn"],["PGD Tân Giang","Nguyễn Thị Phương Thảo"],["PGD Tân Giang","Lê Thị Hải Yến"],["PGD Tân Giang","Phan Đức Anh"],["PGD Tân Giang","Trần Thị Minh Nguyệt"],["PGD Tân Giang","Hồ Khánh Huyền"],["PGD Tân Giang","Nguyễn Trọng Anh"],["PGD Tân Giang","Trần Thị Diệu Oanh"],["PGD Tân Giang","Trương Thị Thúy Hằng"],["PGD Tân Giang","Trần Thị Diệu Thuý"],["PGD Tân Giang","Nguyễn Thị Tuyết Trinh"],["PGD Tân Giang","Lê Đức Thịnh"],["PGD Phan Đình Phùng","Trần Thị Hồng Thắm"],["PGD Phan Đình Phùng","Trương Thị Ngọc Oanh"],["PGD Phan Đình Phùng","Nguyễn Thị Lan Phương"],["PGD Phan Đình Phùng","Nguyễn Thị Thuỳ Dương"],["PGD Phan Đình Phùng","Trần Thị Hải Yến"],["PGD Phan Đình Phùng","Nguyễn Thị Hà My"],["PGD Phan Đình Phùng","Nguyễn Thị Ngọc Hiệp"],["PGD Phan Đình Phùng","Dương Minh Tuấn"],["PGD Phan Đình Phùng","Dương Thị Mai Ly"],["PGD Phan Đình Phùng","Hoàng Thị Huyền Trâm"],["PGD Phan Đình Phùng","Lê Kim Vinh"],["PGD Phan Đình Phùng","Trần Hậu Ngọc Hải"],["PGD Thạch Hà","Võ Văn Đài"],["PGD Thạch Hà","Lê Như Vũ"],["PGD Thạch Hà","Trương Thị Kiều Oanh"],["PGD Thạch Hà","Đặng Thị Quỳnh Trang"],["PGD Thạch Hà","Nguyễn Văn Trung Quân"],["PGD Thạch Hà","Hoàng Thị Thùy Dung"],["PGD Thạch Hà","Trần Ngọc Thái"],["PGD Thạch Hà","Cao Hoàng Giáp"],["PGD Can Lộc","Bùi Quang Đạt"],["PGD Can Lộc","Lê Thị Hằng Nga"],["PGD Can Lộc","Nguyễn Xuân Hoàng"],["PGD Can Lộc","Võ Thị Lài"],["PGD Can Lộc","Lê Thị Thanh Lưu"],["PGD Can Lộc","Kiều Minh Tú"],["PGD Can Lộc","Nguyễn Đức Huy"],["PGD Can Lộc","Từ Tiến Đạt"],["PGD Can Lộc","Trương Tuấn Anh"],["PGD Can Lộc","Đinh Thị Thanh Dung"],["PGD Can Lộc","Nguyễn Thị Tố Uyên"],["PGD Can Lộc","Nguyễn Hương Giang"],["PGD Can Lộc","Nguyễn Đức Trung"],["PGD Hồng Lĩnh","Lê Gia Nam"],["PGD Hồng Lĩnh","Nguyễn Thị Mai Hương"],["PGD Hồng Lĩnh","Đậu Thị Ly Na"],["PGD Hồng Lĩnh","Phan Thị Mai Hương"],["PGD Hồng Lĩnh","Lê Trần Phương Thanh"],["PGD Hồng Lĩnh","Nguyễn Đức Hoàng"],["PGD Hồng Lĩnh","Lê Thị Huyền"],["PGD Hồng Lĩnh","Nguyễn Thị Minh Hằng"],["PGD Hồng Lĩnh","Nguyễn Thị Ngọc Anh"],["PGD Hồng Lĩnh","Lương Thị Hồng Thương"],["PGD Nghi Xuân","Lê Đức Mạnh Hiền"],["PGD Nghi Xuân","Nguyễn Huy Dũng"],["PGD Nghi Xuân","Nguyễn Thị Thanh Bình"],["PGD Nghi Xuân","Trần Thị Hằng Nga"],["PGD Nghi Xuân","Trần Thị Thảo Anh"],["PGD Nghi Xuân","Đinh Thị Hoàng Hà"],["PGD Nghi Xuân","Đinh Thị Hồng Ngọc"],["PGD Nghi Xuân","Nguyễn Thị Lý"],["PGD Nghi Xuân","Trần Thị Thu Hường"],["PGD Đức Thọ","Tống Hải Nam"],["PGD Đức Thọ","Từ Thị Phương"],["PGD Đức Thọ","Phạm Thị Hương Giang"],["PGD Đức Thọ","Hoàng Xuân Hòa"],["PGD Đức Thọ","Phạm Thị Hải Yến"],["PGD Đức Thọ","Đậu Thị Mai"],["PGD Đức Thọ","Đặng Thị Yến"],["PGD Đức Thọ","Phan Thị Bảo Ngọc"],["PGD Đức Thọ","Bùi Thị Thu Hương"],["PGD Đức Thọ","Hoàng Thị Linh Tâm"],["PGD Đức Thọ","Trần Trung Kiên"],["PGD Hương Sơn","Nguyễn Văn Hiền"],["PGD Hương Sơn","Trương Hữu Dương"],["PGD Hương Sơn","Nguyễn Ngọc Thạch"],["PGD Hương Sơn","Đào Bảo Trâm"],["PGD Hương Sơn","Lê Thị Tiểu Ly"],["PGD Hương Sơn","Lương Thị Thanh Huyền"],["PGD Hương Sơn","Tống Hằng Cẩm Nhung"]];
+const nk=t=>String(t||"").normalize("NFC").trim().replace(/\s+/g," ").toLowerCase();
+function h53(str){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
+const sid=(d,n)=>"cb_"+h53(nk(d)+"|"+nk(n));
+const STAFF=ROSTER.map(r=>({uid:sid(r[0],r[1]),unit:r[0],name:r[1]})),STAFF_BY={};STAFF.forEach(s=>{STAFF_BY[s.uid]=s});
+const DEPTS=[...new Set(ROSTER.map(r=>r[0]))];
+const IDLE=30*60000;
+function sessSet(id){memS={id,t:Date.now()};try{sessionStorage.setItem("hn_sess",JSON.stringify(memS))}catch(e){}}
+function sessGet(){let o=memS;try{const j=JSON.parse(sessionStorage.getItem("hn_sess")||"null");if(j&&j.id&&(!o||j.t>o.t))o=j}catch(e){}return o}
 function sessOk(){const o=sessGet();return !!o&&Date.now()-o.t<IDLE}
 function doLogout(){reg=null;uid=null;memS=null;pick=popId=null;try{sessionStorage.removeItem("hn_sess")}catch(e){}}
 function vmsg(t,err){const m=$("vm");m.textContent=t;m.style.color=err?"var(--rd)":"var(--gr)"}
-$("vb").onclick=async()=>{
-  if(Date.now()<vLock){vmsg("Thử lại sau "+Math.ceil((vLock-Date.now())/1000)+" giây.",true);return}
-  const code=norm($("vc").value),id=cbUid(code),unit=$("vu").value;if(!code||id==="cb_"||!unit){vmsg("Vui lòng nhập mã cán bộ và chọn phòng ban.",true);return}
-  if(!rcol){vmsg("Chưa kết nối được dữ liệu, vui lòng đăng nhập Claude.",true);return}
-  $("vb").disabled=true;
-  try{const sn=await rcol.doc(id).get(),v=sn.exists&&sn.data();
-    if(v&&v.name&&String(v.unit||"").trim()===unit){vFail=0;reg=v;uid=id;sessSet(code);$("vc").value="";vmsg("");pick=popId=null}
-    else{vFail++;if(vFail>=5){vFail=0;vLock=Date.now()+60000;vmsg("Tra cứu sai quá 5 lần, tạm khóa 60 giây.",true)}else vmsg("Mã cán bộ hoặc phòng ban không đúng ("+vFail+"/5). Bấm “Đăng ký mới” nếu chưa có tài khoản.",true)}
-  }catch(e){vmsg("Không đăng nhập được: "+(e.message||"lỗi"),true)}
-  $("vb").disabled=false;render()};
-$("vr").onclick=()=>{const c=$("vc").value.trim();registering=true;gateInit=false;render();if(c)$("gc").value=c};
-$("vc").onkeydown=e=>{if(e.key==="Enter")$("vb").click()};
-["pointerdown","keydown"].forEach(ev=>window.addEventListener(ev,()=>{const o=sessGet();if(reg&&o&&Date.now()-o.t<IDLE&&Date.now()-o.t>10000)sessSet(o.code)},{passive:true}));
+function fillSel(sel,ph,items){sel.textContent="";const o0=document.createElement("option");o0.value="";o0.textContent=ph;sel.appendChild(o0);items.forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;sel.appendChild(o)})}
+const given=n=>n.split(" ").pop();
+fillSel($("vu"),"-- Chọn phòng ban --",DEPTS);fillSel($("vn"),"-- Chọn phòng ban trước --",[]);
+$("vu").onchange=()=>{const d=$("vu").value,names=ROSTER.filter(r=>r[0]===d).map(r=>r[1]).sort((a,b)=>given(a).localeCompare(given(b),"vi")||a.localeCompare(b,"vi"));
+  fillSel($("vn"),d?"-- Chọn tên cán bộ --":"-- Chọn phòng ban trước --",names);$("vn").disabled=!d;vmsg("")};
+$("vb").onclick=()=>{
+  const d=$("vu").value,n=$("vn").value;if(!d||!n){vmsg("Vui lòng chọn phòng ban và tên cán bộ.",true);return}
+  const s=STAFF_BY[sid(d,n)];if(!s||s.unit!==d||s.name!==n){vmsg("Tên cán bộ không thuộc phòng ban đã chọn.",true);return}
+  if(!db){vmsg("Chưa kết nối được dữ liệu, vui lòng thử lại.",true);return}
+  reg=s;uid=s.uid;sessSet(uid);vmsg("");pick=popId=null;render()};
+["pointerdown","keydown"].forEach(ev=>window.addEventListener(ev,()=>{const o=sessGet();if(reg&&o&&Date.now()-o.t<IDLE&&Date.now()-o.t>10000)sessSet(o.id)},{passive:true}));
 setInterval(()=>{if(reg&&!sessOk())render()},20000);
-$("gx").onclick=()=>{editing=false;registering=false;gateInit=false;render()};
-$("gb").onclick=async()=>{const name=$("gn").value.trim(),code=norm($("gc").value),unit=$("gu").value.trim(),id=cbUid(code);
-  if(!name||!code||!unit||id==="cb_"){gmsg("Vui lòng nhập đầy đủ họ tên, mã cán bộ và phòng ban.",true);return}
-  if(!db||!rcol){gmsg("Chưa kết nối được dữ liệu, vui lòng đăng nhập Claude.",true);return}
-  $("gb").disabled=true;
-  try{
-    if(!editing){const ex=await rcol.doc(id).get();if(ex.exists){gmsg("Mã cán bộ này đã được đăng ký. Vui lòng quay lại và đăng nhập.",true);$("gb").disabled=false;return}}
-    const rec={uid:id,name,code,unit,at:(editing&&reg&&reg.at)||Date.now()};
-    await rcol.doc(id).set(rec);if(editing){reg=rec;uid=id;sessSet(code);editing=false;gateInit=false;gmsg("")}else{reg=null;uid=null;registering=false;gateInit=false;gmsg("");$("vc").value=code;$("vu").value=unit;$("gn").value="";$("gc").value="";$("gu").value="";vmsg("Đăng ký thành công! Vui lòng đăng nhập bằng mã cán bộ "+code+" để chọn chỗ ngồi.")}
-    try{localStorage.setItem("hn_name",name);localStorage.setItem("hn_code",code);localStorage.setItem("hn_unit",unit)}catch(e){}
-  }catch(e){gmsg("Không đăng ký được: "+(e.message||"lỗi"),true)}
-  $("gb").disabled=false;render()};
 function renderUsers(on){$("uc").style.display=on?"block":"none";if(!on)return;
-  const q=($("us").value||"").trim().toLowerCase(),seatBy={};Object.keys(seats).forEach(k=>{seatBy[seats[k].uid]=k});
-  const arr=Object.values(regs).sort((a,b)=>(a.at||0)-(b.at||0)).filter(r=>!q||[r.name,r.code,r.unit].join(" ").toLowerCase().includes(q));
-  $("uct").textContent=Object.keys(regs).length;const ul=$("ul");ul.textContent="";
-  if(!arr.length){ul.textContent="Chưa có người dùng phù hợp.";return}
+  const q=nk($("us").value),seatBy={};Object.keys(seats).forEach(k=>{seatBy[seats[k].uid]=k});
+  const arr=STAFF.filter(s=>!q||nk(s.name+" "+s.unit).includes(q)),nb=STAFF.filter(s=>seatBy[s.uid]).length;
+  $("uct").textContent=STAFF.length+" · đã đặt "+nb;const ul=$("ul");ul.textContent="";
+  if(!arr.length){ul.textContent="Không có cán bộ phù hợp.";return}
   arr.forEach((r,i)=>{const d=document.createElement("div"),a=document.createElement("span"),b=document.createElement("span"),sk=seatBy[r.uid];
-    a.textContent=(i+1)+". "+r.name+" · "+r.code+" · "+r.unit;a.title="Đăng ký: "+(r.at?new Date(r.at).toLocaleString("vi-VN"):"");
+    a.textContent=(i+1)+". "+r.name+" · "+r.unit;
     b.textContent=sk?seatName(nm(sk)):"Chưa đặt";b.style.color=sk?"var(--gr)":"var(--mu)";b.style.whiteSpace="nowrap";
-    const x=document.createElement("button");x.textContent="Xóa";x.className="btn o";x.style.cssText="width:auto;margin:0 0 0 8px;padding:2px 10px;font-size:12px";
-    x.onclick=async()=>{if(sk){$("um").style.color="var(--rd)";$("um").textContent="Hãy bỏ chọn ghế của "+r.name+" trước khi xóa người dùng.";return}
-      try{await rcol.doc(r.uid).delete();$("um").style.color="var(--gr)";$("um").textContent="Đã xóa "+r.name+"."}catch(e){$("um").style.color="var(--rd)";$("um").textContent="Không xóa được."}};
-    b.appendChild(x);d.append(a,b);ul.appendChild(d)})}
+    if(sk){const x=document.createElement("button");x.textContent="Bỏ chọn";x.className="btn o";x.style.cssText="width:auto;margin:0 0 0 8px;padding:2px 10px;font-size:12px";x.onclick=()=>release(sk);b.appendChild(x)}
+    d.append(a,b);ul.appendChild(d)})}
 $("us").oninput=()=>renderUsers(true);
-const UNITS=["Phòng Khách hàng doanh nghiệp","Phòng Khách hàng bán lẻ","Phòng Dịch vụ khách hàng","Phòng hành chính nhân sự","Phòng Kế toán","Phòng Quản lý nợ","Phòng Ngân quỹ","PGD Kỳ Anh","PGD Tân Giang","PGD Phan Đình Phùng","PGD Cẩm Xuyên","PGD Can Lộc","PGD Vũng Áng","PGD Hương Sơn","PGD Thạch Hà","PGD Nghi xuân","PGD Hồng Lĩnh","PGD Đức Thọ","Ban xử lý KCTD VCĐ chuyên trách"];
-["vu","gu"].forEach(id=>{const s=$(id),o0=document.createElement("option");o0.value="";o0.textContent="-- Chọn phòng ban --";s.appendChild(o0);UNITS.forEach(u=>{const o=document.createElement("option");o.value=u;o.textContent=u;s.appendChild(o)})});
 $("lo").onclick=()=>{doLogout();editing=false;registering=false;vmsg("Bạn đã đăng xuất.");render();window.scrollTo(0,0)};
 function em(){return isAdmin&&location.hash==="#quan-tri"&&cfg.type==="round"}
 function makeTables(n,k,gap,ex,nv){gap=gap==null?90:gap;ex=ex==null?3:ex;nv=nv==null?10:nv;const ring=Math.max(36,k*28/(2*Math.PI)),a=[],tot=n+ex;
@@ -380,7 +352,7 @@ function clampTb(t){const ring=Math.max(36,t.n*28/(2*Math.PI));t.x=Math.round(Ma
 function tbDown(e,id,o){if(!em())return;e.preventDefault();const t=cfg.tables.find(x=>x.id===id),pt=svgPt(e);selTb=id;selDr=null;drag={t,o,dx:t.x-pt.x,dy:t.y-pt.y};
   document.querySelectorAll(".tb,.dg").forEach(g=>g.classList.remove("selt"));o.classList.add("selt");
   window.addEventListener("pointermove",tbMove);window.addEventListener("pointerup",tbUp,{once:true})}
-function makeDoors(){return[{id:1,x:0,y:300,w:44,h:120,l:"CỬÁ VÀO"},{id:2,x:656,y:300,w:44,h:120,l:"CỬÁ VÀO"}]}
+function makeDoors(){return[{id:1,x:0,y:300,w:44,h:120,l:"CỬA VÀO"},{id:2,x:656,y:300,w:44,h:120,l:"CỬA VÀO"}]}
 function clampDr(d){d.x=Math.round(Math.max(0,Math.min(700-d.w,d.x))/10)*10;d.y=Math.round(Math.max(0,Math.min(1600,d.y))/10)*10}
 function drDown(e,id,o){if(!em())return;e.preventDefault();const d=cfg.doors.find(x=>x.id===id),pt=svgPt(e);selDr=id;selTb=null;drag={t:d,o,dx:d.x-pt.x,dy:d.y-pt.y,door:1};
   document.querySelectorAll(".tb,.dg").forEach(g=>g.classList.remove("selt"));o.classList.add("selt");
@@ -391,7 +363,7 @@ document.querySelectorAll(".chip").forEach(c=>c.onpointerdown=e=>{e.preventDefau
   const mv=ev=>{gh.style.left=(ev.clientX-30)+"px";gh.style.top=(ev.clientY-20)+"px"};mv(e);
   const up=ev=>{window.removeEventListener("pointermove",mv);gh.remove();const sv=$("mapw").querySelector("svg"),r=sv.getBoundingClientRect();
     const inb=ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom;
-    if(inb&&c.dataset.t==="door"&&cfg.doors.length<12){const pt=svgPt(ev),id=cfg.doors.reduce((m,x)=>Math.max(m,x.id),0)+1,d={id,x:pt.x-55,y:pt.y-20,w:110,h:40,l:"CỬÁ VÀO"};clampDr(d);cfg.doors.push(d);selDr=id;selTb=null;render()}
+    if(inb&&c.dataset.t==="door"&&cfg.doors.length<12){const pt=svgPt(ev),id=cfg.doors.reduce((m,x)=>Math.max(m,x.id),0)+1,d={id,x:pt.x-55,y:pt.y-20,w:110,h:40,l:"CỬA VÀO"};clampDr(d);cfg.doors.push(d);selDr=id;selTb=null;render()}
     else if(inb&&c.dataset.t!=="door"&&cfg.tables.length<40){const pt=svgPt(ev),id=cfg.tables.reduce((m,t)=>Math.max(m,t.id),0)+1,t={id,x:pt.x,y:pt.y,t:c.dataset.t,n:clamp($("p2").value,2,16)};clampTb(t);cfg.tables.push(t);selTb=id;render()}};
   window.addEventListener("pointermove",mv);window.addEventListener("pointerup",up,{once:true})});
 const selT=()=>(cfg.tables||[]).find(t=>t.id===selTb);
@@ -418,11 +390,10 @@ render();
   try{
     const user=await claude.use("user");db=await claude.use("db");
     if(!db||!user){regLoaded=true;vmsg("Vui lòng đăng nhập Claude để đăng nhập hệ thống.",true);render();return}
-    cuid=await user.id();isAdmin=await user.canEdit();col=db.collection("seats");cfgDoc=db.doc("config/layout");rcol=db.collection("users");
-    (async()=>{try{const o=sessGet();if(o&&sessOk()){const sn=await rcol.doc(cbUid(o.code)).get(),v=sn.exists&&sn.data();if(v&&v.name){reg=v;uid=cbUid(o.code);sessSet(o.code)}}}catch(e){}regLoaded=true;render()})();
-    if(isAdmin)rcol.onSnapshot(sn=>{regs={};sn.docs.forEach(d=>{const v=d.data();if(v&&v.uid)regs[d.id]=v});render()},()=>{});
+    cuid=await user.id();isAdmin=await user.canEdit();col=db.collection("seats");cfgDoc=db.doc("config/layout");
+    {const o=sessGet();if(o&&sessOk()&&STAFF_BY[o.id]){reg=STAFF_BY[o.id];uid=o.id;sessSet(o.id)}regLoaded=true;render()}
     const t=setTimeout(()=>msg("Tải dữ liệu chậm, vui lòng thử lại sau.",true),10000);
-    cfgDoc.onSnapshot(s=>{const v=s.exists&&s.data();if(v&&LB[v.type]){cfg={type:v.type,a:clamp(v.a,1,26),b:clamp(v.b,2,24),title:String(v.title||cfg.title),info:String(v.info==null?cfg.info:v.info),open:v.open!==false,cancelMin:v.cancelMin==null?30:clamp(v.cancelMin,0,1440),tables:Array.isArray(v.tables)?v.tables.slice(0,40).map(t=>({id:clamp(t.id,1,999),x:clamp(t.x,0,700),y:clamp(t.y,0,1600),t:["std","vip","guest","extra"].includes(t.t)?t.t:"std",n:clamp(t.n,2,16)})):undefined,doors:Array.isArray(v.doors)?v.doors.slice(0,12).map(d=>({id:clamp(d.id,1,99),x:clamp(d.x,0,700),y:clamp(d.y,0,1600),w:clamp(d.w,10,300),h:clamp(d.h,10,300),l:(String(d.l||"").slice(0,24)==="LỐI VÀO"?"CỬÁ VÀO":String(d.l||"").slice(0,24))})):undefined};pick=popId=null}render()},()=>{});
+    cfgDoc.onSnapshot(s=>{const v=s.exists&&s.data();if(v&&LB[v.type]){cfg={type:v.type,a:clamp(v.a,1,26),b:clamp(v.b,2,24),title:String(v.title||cfg.title),info:String(v.info==null?cfg.info:v.info),open:v.open!==false,cancelMin:v.cancelMin==null?30:clamp(v.cancelMin,0,1440),tables:Array.isArray(v.tables)?v.tables.slice(0,40).map(t=>({id:clamp(t.id,1,999),x:clamp(t.x,0,700),y:clamp(t.y,0,1600),t:["std","vip","guest","extra"].includes(t.t)?t.t:"std",n:clamp(t.n,2,16)})):undefined,doors:Array.isArray(v.doors)?v.doors.slice(0,12).map(d=>({id:clamp(d.id,1,99),x:clamp(d.x,0,700),y:clamp(d.y,0,1600),w:clamp(d.w,10,300),h:clamp(d.h,10,300),l:(String(d.l||"").slice(0,24)==="LỐI VÀO"||String(d.l||"").slice(0,24)==="CỬÁ VÀO"?"CỬA VÀO":String(d.l||"").slice(0,24))})):undefined};pick=popId=null}render()},()=>{});
     col.onSnapshot(snap=>{clearTimeout(t);seats={};snap.docs.forEach(d=>{const v=d.data();if(v&&v.uid)seats[d.id]=v});render()},()=>{clearTimeout(t);msg("Lỗi tải dữ liệu.",true)});
   }catch(e){regLoaded=true;vmsg("Chưa kết nối được dữ liệu.",true);render()}
 })();
