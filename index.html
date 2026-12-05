@@ -154,7 +154,7 @@ const DEF={theater:[6,10],class:[6,10],round:[30,10],u:[6,10]};
 const LN={theater:"Hội nghị",class:"Đào tạo",round:"Bàn tròn",u:"Chữ U"};
 const LB={theater:["Số hàng","Số ghế/hàng"],class:["Số hàng bàn","Số ghế/hàng (2 ghế/bàn)"],round:["Số bàn mặc định","Số ghế mỗi bàn mới"],u:["Ghế mỗi cạnh bên","Ghế cạnh đáy"]};
 let zoom=1,zoomTo=null,db=null,uid=null,isAdmin=false,seats={},pick=null,popId=null,col=null,cfgDoc=null,selTb=null,selDr=null,drag=null,lockedMap={},reg=null,regs={},regLoaded=false,editing=false,gateInit=false,rcol=null,registering=false,cuid=null,memS=null;
-let cfg={type:"theater",a:6,b:10,title:"GALA DINNER",info:"25/12/2026 · 08:00 – 11:30 | Hội trường tầng 5",open:true};
+let cfg={sh:1,type:"theater",a:6,b:10,title:"GALA DINNER",info:"25/12/2026 · 08:00 – 11:30 | Hội trường tầng 5",open:true};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,Math.round(+v)||a));
 function msg(t,err){const m=$("msg");m.textContent=t;m.style.color=err?"var(--rd)":"var(--gr)"}
 const key=id=>cfg.type+"_"+id,nm=k=>k.slice(k.indexOf("_")+1),myKey=()=>Object.keys(seats).find(k=>seats[k].uid===uid);
@@ -162,7 +162,7 @@ function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.set
 function geom(c){
   const A=clamp(c.a,1,26),B=clamp(c.b,2,24),P=40,L=[],D=[],T=[];let w,h;
   const R=(x,y,wd,ht,cl)=>D.push({x,y,w:wd,h:ht,cl}),pad=n=>String(n).padStart(2,"0"),ch=r=>String.fromCharCode(65+r);
-  const SH=130,stage=(x,wd,t)=>{D.push({img:1,x:x,y:8,w:wd,h:SH});T.push({x:x+wd/2,y:8+SH-16,t:t,c:"t1s"})};
+  const SH=130,stage=(x,wd,t,hh)=>{hh=hh||SH;D.push({img:1,x:x,y:8,w:wd,h:hh});T.push({x:x+wd/2,y:8+hh-16,t:t,c:"t1s"})};
   if(c.type==="theater"){
     const g=Math.ceil(B/2);w=B*P+120;h=100+(SH-56)+A*P+40;stage(60,w-120,"SÂN KHẤU");
     for(let r=0;r<A;r++){const y=100+(SH-56)+r*P;T.push({x:16,y,t:ch(r),c:"tl"});T.push({x:w-16,y,t:ch(r),c:"tl"});
@@ -176,7 +176,7 @@ function geom(c){
         if(k%2===1)R(x-19,y,(Math.min(2,B-k+1)-1)*P+38,14,"dk");}}
     D.push({x:w-110,y:h-30,w:90,h:22,cl:"ex",ex:"CỬA RA"});
   }else if(c.type==="round"){
-    const tbs=c.tables||[],TB=[];w=700;let mx=0;stage(60,w-120,"SÂN KHẤU");
+    const tbs=c.tables||[],TB=[];w=700;let mx=0;stage(60,w-120,"SÂN KHẤU",(w-120)/2);
     tbs.forEach((t,ti)=>{const ring=Math.max(36,t.n*28/(2*Math.PI));mx=Math.max(mx,t.y+ring+30);TB.push({...t,ring,r:ring-18});
       for(let i=0;i<t.n;i++){const an=-Math.PI/2+2*Math.PI*i/t.n;L.push({id:"T"+t.id+"-"+(i+1),x:ring*Math.cos(an),y:ring*Math.sin(an),l:i+1,r:1,tb:ti,lk:t.t==="std"?null:t.t})}});
     (c.doors||[]).forEach(d=>{mx=Math.max(mx,d.y+d.h)});h=Math.max(560,mx+20);return{L,D,T,w,h,TB,DR:c.doors||[]};
@@ -192,7 +192,7 @@ function geom(c){
 function render(){
   if(cfg.type==="round"&&!Array.isArray(cfg.tables))cfg.tables=makeTables(DEF.round[0],clamp(cfg.b,2,16));if(cfg.type==="round"&&!Array.isArray(cfg.doors))cfg.doors=makeDoors();LOCK_MS=(cfg.cancelMin==null?30:cfg.cancelMin)*60000;lockedMap={};
   const g=geom(cfg),svg=el("svg",{viewBox:"0 0 "+g.w+" "+g.h,class:em()?"edit":""});svg.style.width=(zoom*100)+"%";
-  g.D.forEach(d=>{if(d.img){const cp=el("clipPath",{id:"scp"},svg);el("rect",{x:d.x,y:d.y,width:d.w,height:d.h,rx:12},cp);el("image",{x:d.x,y:d.y,width:d.w,height:d.h,href:STAGE_IMG,preserveAspectRatio:"xMidYMid meet","clip-path":"url(#scp)"},svg);return}if(d.circ)el("circle",{cx:d.x,cy:d.y,r:d.r,class:d.cl},svg);else{el("rect",{x:d.x,y:d.y,width:d.w,height:d.h,rx:d.ex?11:6,class:d.cl},svg);if(d.ex){const t=el("text",{x:d.x+d.w/2,y:d.y+11,class:"exl"},svg);t.textContent=d.ex}}});
+  g.D.forEach(d=>{if(d.img){const cp=el("clipPath",{id:"scp"},svg);el("rect",{x:d.x,y:d.y,width:d.w,height:d.h,rx:12},cp);el("image",{x:d.x,y:d.y,width:d.w,height:d.h,href:STAGE_IMG,preserveAspectRatio:"xMidYMid slice","clip-path":"url(#scp)"},svg);return}if(d.circ)el("circle",{cx:d.x,cy:d.y,r:d.r,class:d.cl},svg);else{el("rect",{x:d.x,y:d.y,width:d.w,height:d.h,rx:d.ex?11:6,class:d.cl},svg);if(d.ex){const t=el("text",{x:d.x+d.w/2,y:d.y+11,class:"exl"},svg);t.textContent=d.ex}}});
   g.T.forEach(t=>{const e=el("text",{x:t.x,y:t.y,class:t.c},svg);e.textContent=t.t});
   if(g.DR)g.DR.forEach(d=>{const o=el("g",{class:"dg"+(selDr===d.id?" selt":""),transform:"translate("+d.x+","+d.y+")"},svg);
     el("rect",{x:-4,y:-4,width:d.w+8,height:d.h+8,rx:10,class:"tbo"},o);el("rect",{width:d.w,height:d.h,rx:7,class:"drc"},o);
@@ -348,15 +348,15 @@ $("us").oninput=()=>renderUsers(true);
 $("lo").onclick=()=>{doLogout();editing=false;registering=false;vmsg("Bạn đã đăng xuất.");render();window.scrollTo(0,0)};
 function em(){return isAdmin&&location.hash==="#quan-tri"&&cfg.type==="round"}
 function makeTables(n,k,gap,ex,nv){gap=gap==null?90:gap;ex=ex==null?3:ex;nv=nv==null?10:nv;const ring=Math.max(36,k*28/(2*Math.PI)),a=[],tot=n+ex;
-  for(let i=0;i<tot;i++){const r=Math.floor(i/5),cnt=Math.min(5,tot-5*r);a.push({id:i+1,x:Math.round(44+122.4*(((r%2===1&&cnt===5)?4-(i%5):(i%5))+(5-cnt)/2+.5)),y:Math.round(8+130+ring+gap+r*(2*ring+50)),t:[2,3,4,7,8,9].includes(i+1)?"vip":i<n?"std":"extra",n:k})}return a}
+  for(let i=0;i<tot;i++){const r=Math.floor(i/5),cnt=Math.min(5,tot-5*r);a.push({id:i+1,x:Math.round(44+122.4*(((r%2===1&&cnt===5)?4-(i%5):(i%5))+(5-cnt)/2+.5)),y:Math.round(8+290+ring+gap+r*(2*ring+50)),t:[2,3,4,7,8,9].includes(i+1)?"vip":i<n?"std":"extra",n:k})}return a}
 function tbLabel(t){const same=(cfg.tables||[]).filter(x=>x.t===t.t).sort((a,b)=>a.id-b.id),i=same.findIndex(x=>x.id===t.id)+1,p={vip:"VIP",guest:"KM ",extra:"Phụ ",std:"Bàn "}[t.t]||"Bàn ";return t.t==="std"?"Bàn "+t.id:p+i}
 function seatName(id){const m=/^T(\d+)-(\d+)$/.exec(id);if(m&&cfg.tables){const t=cfg.tables.find(x=>x.id===+m[1]);if(t)return tbLabel(t)+" · Ghế "+m[2]}return "Ghế "+id}
 function svgPt(e){const sv=$("mapw").querySelector("svg"),p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(sv.getScreenCTM().inverse())}
-function clampTb(t){const ring=Math.max(36,t.n*28/(2*Math.PI));t.x=Math.round(Math.max(ring+14,Math.min(700-ring-14,t.x))/10)*10;t.y=Math.round(Math.max(8+130+ring+12,Math.min(1600,t.y))/10)*10}
+function clampTb(t){const ring=Math.max(36,t.n*28/(2*Math.PI));t.x=Math.round(Math.max(ring+14,Math.min(700-ring-14,t.x))/10)*10;t.y=Math.round(Math.max(8+290+ring+12,Math.min(1600,t.y))/10)*10}
 function tbDown(e,id,o){if(!em())return;e.preventDefault();const t=cfg.tables.find(x=>x.id===id),pt=svgPt(e);selTb=id;selDr=null;drag={t,o,dx:t.x-pt.x,dy:t.y-pt.y};
   document.querySelectorAll(".tb,.dg").forEach(g=>g.classList.remove("selt"));o.classList.add("selt");
   window.addEventListener("pointermove",tbMove);window.addEventListener("pointerup",tbUp,{once:true})}
-function makeDoors(){return[{id:1,x:0,y:300,w:44,h:120,l:"CỬA VÀO"},{id:2,x:656,y:300,w:44,h:120,l:"CỬA VÀO"}]}
+function makeDoors(){return[{id:1,x:0,y:460,w:44,h:120,l:"CỬA VÀO"},{id:2,x:656,y:460,w:44,h:120,l:"CỬA VÀO"}]}
 function clampDr(d){d.x=Math.round(Math.max(0,Math.min(700-d.w,d.x))/10)*10;d.y=Math.round(Math.max(0,Math.min(1600,d.y))/10)*10}
 function drDown(e,id,o){if(!em())return;e.preventDefault();const d=cfg.doors.find(x=>x.id===id),pt=svgPt(e);selDr=id;selTb=null;drag={t:d,o,dx:d.x-pt.x,dy:d.y-pt.y,door:1};
   document.querySelectorAll(".tb,.dg").forEach(g=>g.classList.remove("selt"));o.classList.add("selt");
@@ -385,7 +385,7 @@ function centerTables(){const ts=cfg.tables.slice().sort((a,b)=>a.y-b.y||a.x-b.x
 $("ct").onclick=()=>{centerTables();render()};
 function alignTables(gap){const ts=cfg.tables.slice().sort((a,b)=>(Math.round(a.y/40)-Math.round(b.y/40))||a.x-b.x);if(!ts.length)return;
   const ring=Math.max(...ts.map(t=>Math.max(36,t.n*28/(2*Math.PI))));
-  ts.forEach((t,i)=>{t.x=Math.round(44+122.4*(i%5+.5));t.y=Math.round(8+130+ring+gap+Math.floor(i/5)*(2*ring+50))});centerTables()}
+  ts.forEach((t,i)=>{t.x=Math.round(44+122.4*(i%5+.5));t.y=Math.round(8+290+ring+gap+Math.floor(i/5)*(2*ring+50))});centerTables()}
 $("al").onclick=()=>{alignTables(clamp($("gp").value,0,300));render()};
 $("rg").onclick=()=>{cfg.tables=makeTables(30,clamp($("p2").value,2,16),clamp($("gp").value,0,300));selTb=null;render()};
 
@@ -397,7 +397,7 @@ render();
     cuid=await user.id();isAdmin=await user.canEdit();col=db.collection("seats");cfgDoc=db.doc("config/layout");
     {const o=sessGet();if(o&&sessOk()&&STAFF_BY[o.id]){reg=STAFF_BY[o.id];uid=o.id;sessSet(o.id)}regLoaded=true;render()}
     const t=setTimeout(()=>msg("Tải dữ liệu chậm, vui lòng thử lại sau.",true),10000);
-    cfgDoc.onSnapshot(s=>{const v=s.exists&&s.data();if(v&&LB[v.type]){cfg={type:v.type,a:clamp(v.a,1,26),b:clamp(v.b,2,24),title:String(v.title||cfg.title),info:String(v.info==null?cfg.info:v.info),open:v.open!==false,cancelMin:v.cancelMin==null?30:clamp(v.cancelMin,0,1440),tables:Array.isArray(v.tables)?v.tables.slice(0,40).map(t=>({id:clamp(t.id,1,999),x:clamp(t.x,0,700),y:clamp(t.y,0,1600),t:["std","vip","guest","extra"].includes(t.t)?t.t:"std",n:clamp(t.n,2,16)})):undefined,doors:Array.isArray(v.doors)?v.doors.slice(0,12).map(d=>({id:clamp(d.id,1,99),x:clamp(d.x,0,700),y:clamp(d.y,0,1600),w:clamp(d.w,10,300),h:clamp(d.h,10,300),l:(String(d.l||"").slice(0,24)==="LỐI VÀO"||String(d.l||"").slice(0,24)==="CỬÁ VÀO"?"CỬA VÀO":String(d.l||"").slice(0,24))})):undefined};pick=popId=null}render()},()=>{});
+    cfgDoc.onSnapshot(s=>{const v=s.exists&&s.data();if(v&&LB[v.type]){cfg={type:v.type,a:clamp(v.a,1,26),b:clamp(v.b,2,24),title:String(v.title||cfg.title),info:String(v.info==null?cfg.info:v.info),open:v.open!==false,sh:1,cancelMin:v.cancelMin==null?30:clamp(v.cancelMin,0,1440),tables:Array.isArray(v.tables)?v.tables.slice(0,40).map(t=>({id:clamp(t.id,1,999),x:clamp(t.x,0,700),y:clamp(t.y+(v.sh===1?0:160),0,1600),t:["std","vip","guest","extra"].includes(t.t)?t.t:"std",n:clamp(t.n,2,16)})):undefined,doors:Array.isArray(v.doors)?v.doors.slice(0,12).map(d=>({id:clamp(d.id,1,99),x:clamp(d.x,0,700),y:clamp(d.y+(v.sh===1?0:160),0,1600),w:clamp(d.w,10,300),h:clamp(d.h,10,300),l:(String(d.l||"").slice(0,24)==="LỐI VÀO"||String(d.l||"").slice(0,24)==="CỬÁ VÀO"?"CỬA VÀO":String(d.l||"").slice(0,24))})):undefined};pick=popId=null}render()},()=>{});
     col.onSnapshot(snap=>{clearTimeout(t);seats={};snap.docs.forEach(d=>{const v=d.data();if(v&&v.uid)seats[d.id]=v});render()},()=>{clearTimeout(t);msg("Lỗi tải dữ liệu.",true)});
   }catch(e){regLoaded=true;vmsg("Chưa kết nối được dữ liệu.",true);render()}
 })();
