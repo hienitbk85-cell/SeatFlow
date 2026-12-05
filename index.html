@@ -85,7 +85,7 @@ input[type=checkbox]{width:auto;margin-right:6px}
 
 <div class="c0" id="mapc">
   <div class="ch"><b style="font-size:18px">Sơ đồ chỗ ngồi</b><span id="hs"></span></div>
-  <div class="hint">Chạm vào sơ đồ để phóng to · chạm ghế trống để chọn</div><div id="mapo"><div class="mapw" id="mapw"></div><div class="pop" id="pop"></div></div>
+  <div class="hint">chạm ghế trống để chọn</div><div id="mapo"><div class="mapw" id="mapw"></div><div class="pop" id="pop"></div></div>
   <div class="lg"><span><i style="background:var(--ff);border-color:var(--fs)"></i>Còn trống</span><span><i style="background:var(--kf);border-color:var(--ks)"></i>Đã khóa</span><span><i style="background:var(--mf);border-color:var(--ms)"></i>Chỗ của bạn</span><span><i style="background:var(--vf);border-color:var(--vs)"></i>Bàn VIP (khóa)</span><span><i style="background:var(--gf);border-color:var(--gs)"></i>Khách mời (khóa)</span><span><i style="background:var(--ef);border-color:var(--es)"></i>Bàn phụ (mở khi kín chỗ)</span></div>
 </div>
 
@@ -249,7 +249,7 @@ function render(){
 }
 function setZoom(z){const w=$("mapw"),fx=(w.scrollLeft+w.clientWidth/2)/Math.max(1,w.scrollWidth);zoom=Math.max(1,Math.min(3,z));popId=null;render();w.scrollLeft=fx*w.scrollWidth-w.clientWidth/2}
 
-function seatClick(id){if(window.innerWidth<=600&&zoom<1.8&&!em()){zoom=2.4;zoomTo=id;popId=null;render();return}const s=seats[key(id)];popId=id;if(!s&&!lockedMap[id]&&cfg.open&&!myKey()){pick=id;msg("")}render()}
+function seatClick(id){const s=seats[key(id)];popId=id;if(!s&&!lockedMap[id]&&cfg.open&&!myKey()){pick=id;msg("")}render()}
 function placePop(){
   const pop=$("pop");if(!popId){pop.style.display="none";return}
   const gEl=$("mapw").querySelector('[data-id="'+popId+'"]');if(!gEl){pop.style.display="none";return}
