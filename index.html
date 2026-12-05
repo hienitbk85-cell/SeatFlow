@@ -22,7 +22,8 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 .drc{fill:#8b5a2b;stroke:#5a3716;stroke-width:1.5}.drp{fill:#c68e57;stroke:#6b4423;stroke-width:1}.drh{fill:#f3d98b}.drt{fill:#fff;font-size:11px;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none;letter-spacing:.06em;paint-order:stroke;stroke:#4a2c10;stroke-width:3px}.edit .dg{cursor:grab;touch-action:none}
 #fm label,#fm input,#fm .g2{display:none}
 .chips{display:flex;gap:8px;flex-wrap:wrap}.chip{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--bd);border-radius:12px;cursor:grab;touch-action:none;user-select:none;font-size:14px;background:var(--card)}.chip i{width:26px;height:26px;border-radius:50%;border:2px solid}
-*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}html,body{max-width:100%;overflow-x:hidden}
+.zm{position:absolute;top:10px;right:10px;z-index:4;display:flex;gap:6px}.zm button{width:38px;height:38px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:20px;font-weight:700;line-height:1;cursor:pointer;padding:0;box-shadow:0 2px 8px rgba(20,25,50,.15)}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .w{max-width:760px;margin:0 auto;padding:18px 14px 40px}
 .bc{color:var(--mu);font-size:14px}h1{font-size:26px;line-height:1.25;margin:4px 0 10px;font-weight:600}
@@ -56,7 +57,7 @@ svg{display:block;width:100%;height:auto}
 .mh{display:flex;justify-content:space-between;align-items:center;padding:16px}.mh b{font-size:19px}.mh .ind{color:var(--ac);font-weight:700;font-size:18px}
 .mb{padding:0 16px 16px}
 label{font-size:13px;color:var(--mu);display:block;margin:10px 0 4px}
-input,select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:15px}
+input,select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:16px}
 input[type=checkbox]{width:auto;margin-right:6px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:480px){.g2{grid-template-columns:1fr}}
 .btn{width:100%;margin-top:12px;padding:12px;border:0;border-radius:10px;background:var(--ac);color:#fff;font-size:15px;font-weight:600;cursor:pointer}.btn:disabled{opacity:.45;cursor:not-allowed}
@@ -84,7 +85,7 @@ input[type=checkbox]{width:auto;margin-right:6px}
 
 <div class="c0" id="mapc">
   <div class="ch"><b style="font-size:18px">Sơ đồ chỗ ngồi</b><span id="hs"></span></div>
-  <div class="hint">Vuốt ngang để xem toàn bộ sơ đồ · chạm vào ghế để chọn</div><div id="mapo"><div class="mapw" id="mapw"></div><div class="pop" id="pop"></div></div>
+  <div class="hint">Chạm vào sơ đồ để phóng to · dùng nút + − để thu phóng · chạm ghế trống để chọn</div><div id="mapo"><div class="zm"><button id="zo" aria-label="Thu nhỏ">−</button><button id="zf" aria-label="Vừa màn hình">⤢</button><button id="zi" aria-label="Phóng to">+</button></div><div class="mapw" id="mapw"></div><div class="pop" id="pop"></div></div>
   <div class="lg"><span><i style="background:var(--ff);border-color:var(--fs)"></i>Còn trống</span><span><i style="background:var(--kf);border-color:var(--ks)"></i>Đã khóa</span><span><i style="background:var(--mf);border-color:var(--ms)"></i>Chỗ của bạn</span><span><i style="background:var(--vf);border-color:var(--vs)"></i>Bàn VIP (khóa)</span><span><i style="background:var(--gf);border-color:var(--gs)"></i>Khách mời (khóa)</span><span><i style="background:var(--ef);border-color:var(--es)"></i>Bàn phụ (mở khi kín chỗ)</span></div>
 </div>
 
@@ -152,7 +153,7 @@ const STAGE_IMG="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAwICQsJ
 const DEF={theater:[6,10],class:[6,10],round:[30,10],u:[6,10]};
 const LN={theater:"Hội nghị",class:"Đào tạo",round:"Bàn tròn",u:"Chữ U"};
 const LB={theater:["Số hàng","Số ghế/hàng"],class:["Số hàng bàn","Số ghế/hàng (2 ghế/bàn)"],round:["Số bàn mặc định","Số ghế mỗi bàn mới"],u:["Ghế mỗi cạnh bên","Ghế cạnh đáy"]};
-let db=null,uid=null,isAdmin=false,seats={},pick=null,popId=null,col=null,cfgDoc=null,selTb=null,selDr=null,drag=null,lockedMap={},reg=null,regs={},regLoaded=false,editing=false,gateInit=false,rcol=null,registering=false,cuid=null,memS=null;
+let zoom=1,zoomTo=null,db=null,uid=null,isAdmin=false,seats={},pick=null,popId=null,col=null,cfgDoc=null,selTb=null,selDr=null,drag=null,lockedMap={},reg=null,regs={},regLoaded=false,editing=false,gateInit=false,rcol=null,registering=false,cuid=null,memS=null;
 let cfg={type:"theater",a:6,b:10,title:"GALA DINNER",info:"25/12/2026 · 08:00 – 11:30 | Hội trường tầng 5",open:true};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,Math.round(+v)||a));
 function msg(t,err){const m=$("msg");m.textContent=t;m.style.color=err?"var(--rd)":"var(--gr)"}
@@ -190,7 +191,7 @@ function geom(c){
 }
 function render(){
   if(cfg.type==="round"&&!Array.isArray(cfg.tables))cfg.tables=makeTables(DEF.round[0],clamp(cfg.b,2,16));if(cfg.type==="round"&&!Array.isArray(cfg.doors))cfg.doors=makeDoors();LOCK_MS=(cfg.cancelMin==null?30:cfg.cancelMin)*60000;lockedMap={};
-  const g=geom(cfg),svg=el("svg",{viewBox:"0 0 "+g.w+" "+g.h,class:em()?"edit":""});svg.style.minWidth=(window.innerWidth<=600?Math.round(g.w*0.92):0)+"px";
+  const g=geom(cfg),svg=el("svg",{viewBox:"0 0 "+g.w+" "+g.h,class:em()?"edit":""});svg.style.width=(zoom*100)+"%";
   g.D.forEach(d=>{if(d.img){const cp=el("clipPath",{id:"scp"},svg);el("rect",{x:d.x,y:d.y,width:d.w,height:d.h,rx:12},cp);el("image",{x:d.x,y:d.y,width:d.w,height:d.h,href:STAGE_IMG,preserveAspectRatio:"xMidYMid slice","clip-path":"url(#scp)"},svg);return}if(d.circ)el("circle",{cx:d.x,cy:d.y,r:d.r,class:d.cl},svg);else{el("rect",{x:d.x,y:d.y,width:d.w,height:d.h,rx:d.ex?11:6,class:d.cl},svg);if(d.ex){const t=el("text",{x:d.x+d.w/2,y:d.y+11,class:"exl"},svg);t.textContent=d.ex}}});
   g.T.forEach(t=>{const e=el("text",{x:t.x,y:t.y,class:t.c},svg);e.textContent=t.t});
   if(g.DR)g.DR.forEach(d=>{const o=el("g",{class:"dg"+(selDr===d.id?" selt":""),transform:"translate("+d.x+","+d.y+")"},svg);
@@ -212,7 +213,7 @@ function render(){
     else{el("rect",{x:p.x-22,y:p.y-20,width:44,height:40,rx:11,class:"ol"},o);el("rect",{x:p.x-18,y:p.y-16,width:36,height:32,rx:8,class:"sh"},o)}
     if(s||p.lk){const lk=el("g",{transform:"translate("+p.x+","+(p.y-8)+")"},o);el("rect",{x:-4.5,y:-3,width:9,height:7,rx:1.5,class:"lr"},lk);el("path",{d:"M-2.8 -3 v-2 a2.8 2.8 0 0 1 5.6 0 v2",class:"lp"},lk)}
     const x=el("text",{x:p.x,y:p.y+(s||p.lk?6:0)},o);x.textContent=p.l;o.onclick=()=>seatClick(p.id)});
-  const w=$("mapw"),sl=w.scrollLeft;w.textContent="";w.appendChild(svg);if(!w.dataset.c&&window.innerWidth<=600){w.dataset.c=1;w.scrollLeft=Math.max(0,(w.scrollWidth-w.clientWidth)/2)}else w.scrollLeft=sl;
+  const w=$("mapw"),sl=w.scrollLeft;w.textContent="";w.appendChild(svg);w.scrollLeft=sl;
   $("s1").textContent=g.L.length;$("s2").textContent=nfree;$("s3").textContent=booked;
   $("hs").textContent="Bố cục "+LN[cfg.type]+" · "+g.L.length+" ghế"+(nlock?" · "+nlock+" ghế khóa":"");
   $("ti").textContent=cfg.title;document.title=cfg.title;$("inf").textContent="▣ "+cfg.info;
@@ -243,9 +244,12 @@ function render(){
   if(reg){const b=document.createElement("b");b.textContent=reg.name;r0.append(b," · "+reg.unit+" ");
     const o2=document.createElement("button");o2.className="btn o";o2.style.cssText="width:auto;margin:0 0 0 6px;padding:2px 10px;font-size:13px";o2.textContent="Đăng xuất";o2.onclick=()=>{doLogout();render()};r0.appendChild(o2)}
   $("ub").style.display=reg?"flex":"none";$("ubn").textContent=reg?reg.name+" · "+reg.unit:"";renderUsers(adminMode);
+  if(zoomTo){const e=$("mapw").querySelector('[data-id="'+zoomTo+'"]');zoomTo=null;if(e){const w=$("mapw"),wr=w.getBoundingClientRect(),er=e.getBoundingClientRect();w.scrollLeft+=er.left+er.width/2-(wr.left+wr.width/2);window.scrollTo({top:Math.max(0,er.top+scrollY-innerHeight*0.35)})}}
   relUI();placePop();
 }
-function seatClick(id){const s=seats[key(id)];popId=id;if(!s&&!lockedMap[id]&&cfg.open&&!myKey()){pick=id;msg("")}render()}
+function setZoom(z){const w=$("mapw"),fx=(w.scrollLeft+w.clientWidth/2)/Math.max(1,w.scrollWidth);zoom=Math.max(1,Math.min(3,z));popId=null;render();w.scrollLeft=fx*w.scrollWidth-w.clientWidth/2}
+$("zi").onclick=()=>setZoom(zoom*1.4);$("zo").onclick=()=>setZoom(zoom/1.4);$("zf").onclick=()=>setZoom(1);
+function seatClick(id){if(window.innerWidth<=600&&zoom<1.8&&!em()){zoom=2.4;zoomTo=id;popId=null;render();return}const s=seats[key(id)];popId=id;if(!s&&!lockedMap[id]&&cfg.open&&!myKey()){pick=id;msg("")}render()}
 function placePop(){
   const pop=$("pop");if(!popId){pop.style.display="none";return}
   const gEl=$("mapw").querySelector('[data-id="'+popId+'"]');if(!gEl){pop.style.display="none";return}
