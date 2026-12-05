@@ -23,7 +23,7 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 #fm label,#fm input,#fm .g2{display:none}
 .chips{display:flex;gap:8px;flex-wrap:wrap}.chip{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--bd);border-radius:12px;cursor:grab;touch-action:none;user-select:none;font-size:14px;background:var(--card)}.chip i{width:26px;height:26px;border-radius:50%;border:2px solid}
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}html,body{max-width:100%;overflow-x:hidden}
-.zm{position:absolute;top:10px;right:10px;z-index:4;display:flex;gap:6px}.zm button{width:38px;height:38px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:20px;font-weight:700;line-height:1;cursor:pointer;padding:0;box-shadow:0 2px 8px rgba(20,25,50,.15)}
+
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .w{max-width:760px;margin:0 auto;padding:18px 14px 40px}
 .bc{color:var(--mu);font-size:14px}h1{font-size:26px;line-height:1.25;margin:4px 0 10px;font-weight:600}
@@ -85,7 +85,7 @@ input[type=checkbox]{width:auto;margin-right:6px}
 
 <div class="c0" id="mapc">
   <div class="ch"><b style="font-size:18px">Sơ đồ chỗ ngồi</b><span id="hs"></span></div>
-  <div class="hint">Chạm vào sơ đồ để phóng to · dùng nút + − để thu phóng · chạm ghế trống để chọn</div><div id="mapo"><div class="zm"><button id="zo" aria-label="Thu nhỏ">−</button><button id="zf" aria-label="Vừa màn hình">⤢</button><button id="zi" aria-label="Phóng to">+</button></div><div class="mapw" id="mapw"></div><div class="pop" id="pop"></div></div>
+  <div class="hint">Chạm vào sơ đồ để phóng to · chạm ghế trống để chọn</div><div id="mapo"><div class="mapw" id="mapw"></div><div class="pop" id="pop"></div></div>
   <div class="lg"><span><i style="background:var(--ff);border-color:var(--fs)"></i>Còn trống</span><span><i style="background:var(--kf);border-color:var(--ks)"></i>Đã khóa</span><span><i style="background:var(--mf);border-color:var(--ms)"></i>Chỗ của bạn</span><span><i style="background:var(--vf);border-color:var(--vs)"></i>Bàn VIP (khóa)</span><span><i style="background:var(--gf);border-color:var(--gs)"></i>Khách mời (khóa)</span><span><i style="background:var(--ef);border-color:var(--es)"></i>Bàn phụ (mở khi kín chỗ)</span></div>
 </div>
 
@@ -248,14 +248,14 @@ function render(){
   relUI();placePop();
 }
 function setZoom(z){const w=$("mapw"),fx=(w.scrollLeft+w.clientWidth/2)/Math.max(1,w.scrollWidth);zoom=Math.max(1,Math.min(3,z));popId=null;render();w.scrollLeft=fx*w.scrollWidth-w.clientWidth/2}
-$("zi").onclick=()=>setZoom(zoom*1.4);$("zo").onclick=()=>setZoom(zoom/1.4);$("zf").onclick=()=>setZoom(1);
+
 function seatClick(id){if(window.innerWidth<=600&&zoom<1.8&&!em()){zoom=2.4;zoomTo=id;popId=null;render();return}const s=seats[key(id)];popId=id;if(!s&&!lockedMap[id]&&cfg.open&&!myKey()){pick=id;msg("")}render()}
 function placePop(){
   const pop=$("pop");if(!popId){pop.style.display="none";return}
   const gEl=$("mapw").querySelector('[data-id="'+popId+'"]');if(!gEl){pop.style.display="none";return}
   const s=seats[key(popId)],mk=myKey();pop.textContent="";
   const add=(tag,cls,txt,p)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;(p||pop).appendChild(e);return e};
-  const t=add("div","pt",seatName(popId)),x=add("button",null,"×",t);x.onclick=()=>{popId=null;render()};
+  const t=add("div","pt",seatName(popId)),x=add("button",null,"×",t);x.onclick=()=>{popId=null;if(zoom>1){setZoom(1)}else render()};
   if(s){const n=add("div","pn"),a=add("div","av",(s.name||"?").trim().slice(-1).toUpperCase(),n);add("span",null,s.name,n);
     add("div","pr",s.unit||"");
     add("div","bdg "+(s.uid===uid?"m":"k"),s.uid===uid?"Ghế của bạn":"🔒 Ghế đã được đặt");
