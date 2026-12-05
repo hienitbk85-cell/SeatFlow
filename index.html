@@ -192,7 +192,7 @@ function geom(c){
 function render(){
   if(cfg.type==="round"&&!Array.isArray(cfg.tables))cfg.tables=makeTables(DEF.round[0],clamp(cfg.b,2,16));if(cfg.type==="round"&&!Array.isArray(cfg.doors))cfg.doors=makeDoors();LOCK_MS=(cfg.cancelMin==null?30:cfg.cancelMin)*60000;lockedMap={};
   const g=geom(cfg),svg=el("svg",{viewBox:"0 0 "+g.w+" "+g.h,class:em()?"edit":""});svg.style.width=(zoom*100)+"%";
-  g.D.forEach(d=>{if(d.img){const cp=el("clipPath",{id:"scp"},svg);el("rect",{x:d.x,y:d.y,width:d.w,height:d.h,rx:12},cp);el("image",{x:d.x,y:d.y,width:d.w,height:d.h,href:STAGE_IMG,preserveAspectRatio:"xMidYMid slice","clip-path":"url(#scp)"},svg);return}if(d.circ)el("circle",{cx:d.x,cy:d.y,r:d.r,class:d.cl},svg);else{el("rect",{x:d.x,y:d.y,width:d.w,height:d.h,rx:d.ex?11:6,class:d.cl},svg);if(d.ex){const t=el("text",{x:d.x+d.w/2,y:d.y+11,class:"exl"},svg);t.textContent=d.ex}}});
+  g.D.forEach(d=>{if(d.img){const cp=el("clipPath",{id:"scp"},svg);el("rect",{x:d.x,y:d.y,width:d.w,height:d.h,rx:12},cp);el("image",{x:d.x,y:d.y,width:d.w,height:d.h,href:STAGE_IMG,preserveAspectRatio:"xMidYMid meet","clip-path":"url(#scp)"},svg);return}if(d.circ)el("circle",{cx:d.x,cy:d.y,r:d.r,class:d.cl},svg);else{el("rect",{x:d.x,y:d.y,width:d.w,height:d.h,rx:d.ex?11:6,class:d.cl},svg);if(d.ex){const t=el("text",{x:d.x+d.w/2,y:d.y+11,class:"exl"},svg);t.textContent=d.ex}}});
   g.T.forEach(t=>{const e=el("text",{x:t.x,y:t.y,class:t.c},svg);e.textContent=t.t});
   if(g.DR)g.DR.forEach(d=>{const o=el("g",{class:"dg"+(selDr===d.id?" selt":""),transform:"translate("+d.x+","+d.y+")"},svg);
     el("rect",{x:-4,y:-4,width:d.w+8,height:d.h+8,rx:10,class:"tbo"},o);el("rect",{width:d.w,height:d.h,rx:7,class:"drc"},o);
