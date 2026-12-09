@@ -138,6 +138,7 @@ input[type=checkbox]{width:auto;margin-right:6px}
     <label style="display:flex;align-items:center;color:var(--tx)"><input type="checkbox" id="op">Đang mở đặt chỗ</label>
     <button class="btn" id="sv">Lưu cho mọi người</button>
     <button class="btn o" id="xl">Tải danh sách người đặt (Excel)</button>
+    <button class="btn o" id="xa" style="color:var(--rd);border-color:var(--rd)">Xóa toàn bộ đặt chỗ</button>
   </div>
 </div>
 </div>
@@ -297,6 +298,13 @@ async function seedRun(){try{const ref=db.doc("config/seed_20261209"),sn=await r
     const r=await col.doc("round_"+pk).acquire({holder:cuid,data:{uid:st.uid,name:st.name,unit:st.unit,at:Date.now(),vipBy:cuid}});
     out.push(n+(r&&r.acquired===false?": ghế đã có người":": đã đặt Bàn "+pk.split("-")[0].slice(1)+" · Ghế "+pk.split("-")[1]))}
   await ref.set({at:Date.now()});msg("Đặt chỗ sẵn: "+out.join("; ")+".")}catch(e){}}
+let xaT=null;
+$("xa").onclick=async()=>{const b=$("xa");
+  if(!xaT){b.textContent="Bấm lần nữa để XÓA TẤT CẢ đặt chỗ (không hoàn tác)";xaT=setTimeout(()=>{xaT=null;b.textContent="Xóa toàn bộ đặt chỗ"},6000);return}
+  clearTimeout(xaT);xaT=null;b.textContent="Xóa toàn bộ đặt chỗ";b.disabled=true;
+  try{if(col.clearAll)await col.clearAll();else for(const k of Object.keys(seats))await col.doc(k).delete();msg("Đã xóa toàn bộ đặt chỗ.")}
+  catch(e){msg(quotaErr(e)||"Không xóa được: "+(e.message||"lỗi"),true)}
+  b.disabled=false;render()};
 const quotaErr=e=>e&&(e.code==="resource-exhausted"||/quota/i.test(e.message||""))?"Hệ thống đang quá tải (hết hạn mức truy cập miễn phí trong ngày). Vui lòng thử lại sau ít phút hoặc liên hệ ban tổ chức.":"";
 let LOCK_MS=1800000;const cancelMin=()=>Math.round(LOCK_MS/60000),canCancel=s=>!!s&&!s.vipBy&&(Date.now()-(s.at||0)<LOCK_MS);
 function relUI(){const mk=myKey(),s=mk&&seats[mk],b=$("rel");if(!s)return;const left=LOCK_MS-(Date.now()-(s.at||0));

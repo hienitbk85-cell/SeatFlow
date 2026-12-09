@@ -113,6 +113,12 @@
         }
       };
     },
+    clearAll: function () {
+      return ensure().then(function () {
+        if (legacyMode) return legacyC.get().then(function (q) { var ps = []; q.forEach(function (d) { ps.push(d.ref.delete()); }); return Promise.all(ps); });
+        return AGG.set({ s: {} });
+      });
+    },
     onSnapshot: function (a, b) {
       var off = function () {}, dead = false;
       ensure().then(function () {
