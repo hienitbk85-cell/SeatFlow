@@ -288,6 +288,15 @@ async function assignTo(st,pk,d){if(!st){msg("Vui lòng chọn phòng ban và c�
   try{const r=await col.doc(key(pk)).acquire({holder:uid,data:{uid:st.uid,name:st.name,unit:st.unit,at:Date.now(),vipBy:uid}});
     if(r&&r.acquired===false)msg(seatName(pk)+" đã có người.",true);else{msg("Đã bố trí "+st.name+" vào "+seatName(pk)+".");vipSel={d:d||"",n:""};popId=null;asgOpen=null}}
   catch(e){msg("Không bố trí được: "+(e.message||"lỗi"),true)}render()}
+// Đặt chỗ sẵn do ban tổ chức yêu cầu (chạy một lần khi quản trị mở trang, không ghi đè ghế đã có người).
+const SEEDS=[["T23-9","PGD Can Lộc","Nguyễn Xuân Hoàng"],["T23-10","PGD Can Lộc","Trương Tuấn Anh"]];
+async function seedRun(){try{const ref=db.doc("config/seed_20261209"),sn=await ref.get();
+  if(sn&&(sn.exists===true||(typeof sn.exists==="function"&&sn.exists())))return;
+  const out=[];for(const[pk,d,n] of SEEDS){const st=STAFF_BY[sid(d,n)];if(!st)continue;
+    if(Object.keys(seats).some(k=>seats[k].uid===st.uid)){out.push(n+": đã có ghế, bỏ qua");continue}
+    const r=await col.doc("round_"+pk).acquire({holder:cuid,data:{uid:st.uid,name:st.name,unit:st.unit,at:Date.now(),vipBy:cuid}});
+    out.push(n+(r&&r.acquired===false?": ghế đã có người":": đã đặt Bàn "+pk.split("-")[0].slice(1)+" · Ghế "+pk.split("-")[1]))}
+  await ref.set({at:Date.now()});msg("Đặt chỗ sẵn: "+out.join("; ")+".")}catch(e){}}
 const quotaErr=e=>e&&(e.code==="resource-exhausted"||/quota/i.test(e.message||""))?"Hệ thống đang quá tải (hết hạn mức truy cập miễn phí trong ngày). Vui lòng thử lại sau ít phút hoặc liên hệ ban tổ chức.":"";
 let LOCK_MS=1800000;const cancelMin=()=>Math.round(LOCK_MS/60000),canCancel=s=>!!s&&!s.vipBy&&(Date.now()-(s.at||0)<LOCK_MS);
 function relUI(){const mk=myKey(),s=mk&&seats[mk],b=$("rel");if(!s)return;const left=LOCK_MS-(Date.now()-(s.at||0));
@@ -431,7 +440,7 @@ render();
     {const o=sessGet();if(o&&sessOk()&&STAFF_BY[o.id]){reg=STAFF_BY[o.id];uid=o.id;sessSet(o.id)}regLoaded=true;render()}
     const t=setTimeout(()=>msg("Tải dữ liệu chậm, vui lòng thử lại sau.",true),10000);
     cfgDoc.onSnapshot(s=>{const v=s.exists&&s.data();if(v&&LB[v.type]){cfg={type:v.type,a:clamp(v.a,1,26),b:clamp(v.b,2,24),title:String(v.title||cfg.title),info:String(v.info==null?cfg.info:v.info),open:v.open!==false,sh:1,mg:4,cancelMin:v.cancelMin==null?30:clamp(v.cancelMin,0,1440),tables:Array.isArray(v.tables)?v.tables.slice(0,40).map(t=>({id:clamp(t.id,1,999),x:clamp(t.x,0,700),y:clamp(t.y+(v.sh===1?0:160),0,1600),t:["std","vip","guest","extra"].includes(t.t)?t.t:"std",n:clamp(t.n,2,16)})):undefined,doors:Array.isArray(v.doors)?v.doors.slice(0,12).map(d=>({id:clamp(d.id,1,99),x:clamp(d.x,0,700),y:clamp(d.y+(v.sh===1?0:160),0,1600),w:clamp(d.w,10,300),h:clamp(d.h,10,300),l:(String(d.l||"").slice(0,24)==="LỐI VÀO"||String(d.l||"").slice(0,24)==="CỬÁ VÀO"?"CỬA VÀO":String(d.l||"").slice(0,24))})):undefined};if(v.mg!==4&&Array.isArray(cfg.tables)){if(v.mg!==3){if(v.mg!==2){cfg.tables=cfg.tables.filter(t=>t.id<=29);cfg.tables.forEach(t=>{if(t.id>=26)t.t="extra"});const rw=cfg.tables.filter(t=>t.id>=26).sort((a,b)=>b.id-a.id);rw.forEach((t,i)=>{t.x=Math.round(44+122.4*(i+(5-rw.length)/2+.5))})}cfg.tables.forEach(t=>{if(t.id===27||t.id===28)t.t="std"})}cfg.tables.forEach(t=>{if(t.id===9)t.t="std"})}cfg.mg=4;pick=popId=null}render()},()=>{});
-    col.onSnapshot(snap=>{clearTimeout(t);seats={};snap.docs.forEach(d=>{const v=d.data();if(v&&v.uid)seats[d.id]=v});render()},e=>{clearTimeout(t);msg(quotaErr(e)||"Lỗi tải dữ liệu.",true)});
+    col.onSnapshot(snap=>{clearTimeout(t);seats={};snap.docs.forEach(d=>{const v=d.data();if(v&&v.uid)seats[d.id]=v});render();if(!window.__seeded){window.__seeded=1;if(isAdmin&&location.hash==="#quan-tri")seedRun()}},e=>{clearTimeout(t);msg(quotaErr(e)||"Lỗi tải dữ liệu.",true)});
   }catch(e){regLoaded=true;vmsg("Chưa kết nối được dữ liệu.",true);render()}
 })();
 </script></body></html>
