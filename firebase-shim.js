@@ -6,6 +6,8 @@
   if (!cfg || !cfg.apiKey || String(cfg.apiKey).indexOf("DIEN_") === 0 || !window.firebase) return;
   firebase.initializeApp(cfg);
   var fs = firebase.firestore(), au = firebase.auth();
+  // Lưu bộ nhớ đệm trong trình duyệt: lần mở lại chỉ tải phần thay đổi, giảm số lượt đọc (tiết kiệm hạn mức).
+  try { fs.enablePersistence({ synchronizeTabs: true }).catch(function () {}); } catch (e) {}
 
   function banner(t) {
     var d = document.createElement("div");
@@ -16,6 +18,7 @@
   window.addEventListener("unhandledrejection", function (e) {
     var c = e.reason && e.reason.code;
     if (c && String(c).indexOf("permission-denied") >= 0) banner("Firestore từ chối quyền (kiểm tra Rules đã Publish chưa).");
+    if (c && String(c).indexOf("resource-exhausted") >= 0) banner("Firestore đã hết hạn mức miễn phí trong ngày (Quota exceeded). Cần nâng cấp gói Blaze hoặc chờ hạn mức làm mới.");
   });
   // Trình duyệt trong Zalo/Messenger hay chặn bộ nhớ lưu phiên, nên khách dùng phiên tạm trong bộ nhớ.
   // Riêng trang quản trị giữ phiên bình thường để đăng nhập email không bị mất sau khi tải lại.

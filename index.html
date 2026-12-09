@@ -284,6 +284,7 @@ async function vipAssign(pk,d,n){const st=d&&n&&STAFF_BY[sid(d,n)];if(!st){msg("
   try{const r=await col.doc(key(pk)).acquire({holder:uid,data:{uid:st.uid,name:st.name,unit:st.unit,at:Date.now(),vipBy:uid}});
     if(r&&r.acquired===false)msg(seatName(pk)+" đã có người.",true);else{msg("Đã bố trí "+st.name+" vào "+seatName(pk)+".");vipSel={d,n:""};popId=null}}
   catch(e){msg("Không bố trí được: "+(e.message||"lỗi"),true)}render()}
+const quotaErr=e=>e&&(e.code==="resource-exhausted"||/quota/i.test(e.message||""))?"Hệ thống đang quá tải (hết hạn mức truy cập miễn phí trong ngày). Vui lòng thử lại sau ít phút hoặc liên hệ ban tổ chức.":"";
 let LOCK_MS=1800000;const cancelMin=()=>Math.round(LOCK_MS/60000),canCancel=s=>!!s&&!s.vipBy&&(Date.now()-(s.at||0)<LOCK_MS);
 function relUI(){const mk=myKey(),s=mk&&seats[mk],b=$("rel");if(!s)return;const left=LOCK_MS-(Date.now()-(s.at||0));
   if(left>0){b.disabled=false;b.textContent="Hủy đặt chỗ (còn "+Math.floor(left/60000)+":"+String(Math.floor(left%60000/1000)).padStart(2,"0")+")"}
@@ -298,7 +299,7 @@ $("bk").onclick=async()=>{
   try{const r=await col.doc(key(pk)).acquire({holder:uid,data:{uid,name,unit,at:Date.now()}});
     if(r&&r.acquired===false){msg(seatName(pk)+" đã có người chọn trước bạn. Vui lòng chọn ghế khác.",true);pick=null;popId=null}
     else{msg("Đặt "+seatName(pk)+" thành công!"+(cancelMin()>0?" Bạn có "+cancelMin()+" phút để hủy, sau đó ghế sẽ bị khóa.":" Ghế đã được khóa, không thể hủy."));popId=null;pick=null}
-  }catch(e){msg("Không đặt được ghế: "+(e.message||"lỗi"),true)}
+  }catch(e){msg(quotaErr(e)||"Không đặt được ghế: "+(e.message||"lỗi"),true)}
   render()};
 $("ty").onchange=()=>{const d=DEF[$("ty").value];cfg.type=$("ty").value;cfg.a=d[0];cfg.b=d[1];$("p1").value=d[0];$("p2").value=d[1];pick=popId=null;render()};
 const ch=()=>{cfg.type=$("ty").value;cfg.a=clamp($("p1").value,1,26);cfg.b=clamp($("p2").value,2,24);cfg.title=$("at").value||cfg.title;cfg.info=$("ai").value;cfg.open=$("op").checked;cfg.cancelMin=clamp($("cm").value,0,1440);pick=popId=null;render()};
@@ -420,7 +421,7 @@ render();
     {const o=sessGet();if(o&&sessOk()&&STAFF_BY[o.id]){reg=STAFF_BY[o.id];uid=o.id;sessSet(o.id)}regLoaded=true;render()}
     const t=setTimeout(()=>msg("Tải dữ liệu chậm, vui lòng thử lại sau.",true),10000);
     cfgDoc.onSnapshot(s=>{const v=s.exists&&s.data();if(v&&LB[v.type]){cfg={type:v.type,a:clamp(v.a,1,26),b:clamp(v.b,2,24),title:String(v.title||cfg.title),info:String(v.info==null?cfg.info:v.info),open:v.open!==false,sh:1,mg:4,cancelMin:v.cancelMin==null?30:clamp(v.cancelMin,0,1440),tables:Array.isArray(v.tables)?v.tables.slice(0,40).map(t=>({id:clamp(t.id,1,999),x:clamp(t.x,0,700),y:clamp(t.y+(v.sh===1?0:160),0,1600),t:["std","vip","guest","extra"].includes(t.t)?t.t:"std",n:clamp(t.n,2,16)})):undefined,doors:Array.isArray(v.doors)?v.doors.slice(0,12).map(d=>({id:clamp(d.id,1,99),x:clamp(d.x,0,700),y:clamp(d.y+(v.sh===1?0:160),0,1600),w:clamp(d.w,10,300),h:clamp(d.h,10,300),l:(String(d.l||"").slice(0,24)==="LỐI VÀO"||String(d.l||"").slice(0,24)==="CỬÁ VÀO"?"CỬA VÀO":String(d.l||"").slice(0,24))})):undefined};if(v.mg!==4&&Array.isArray(cfg.tables)){if(v.mg!==3){if(v.mg!==2){cfg.tables=cfg.tables.filter(t=>t.id<=29);cfg.tables.forEach(t=>{if(t.id>=26)t.t="extra"});const rw=cfg.tables.filter(t=>t.id>=26).sort((a,b)=>b.id-a.id);rw.forEach((t,i)=>{t.x=Math.round(44+122.4*(i+(5-rw.length)/2+.5))})}cfg.tables.forEach(t=>{if(t.id===27||t.id===28)t.t="std"})}cfg.tables.forEach(t=>{if(t.id===9)t.t="std"})}cfg.mg=4;pick=popId=null}render()},()=>{});
-    col.onSnapshot(snap=>{clearTimeout(t);seats={};snap.docs.forEach(d=>{const v=d.data();if(v&&v.uid)seats[d.id]=v});render()},()=>{clearTimeout(t);msg("Lỗi tải dữ liệu.",true)});
+    col.onSnapshot(snap=>{clearTimeout(t);seats={};snap.docs.forEach(d=>{const v=d.data();if(v&&v.uid)seats[d.id]=v});render()},e=>{clearTimeout(t);msg(quotaErr(e)||"Lỗi tải dữ liệu.",true)});
   }catch(e){regLoaded=true;vmsg("Chưa kết nối được dữ liệu.",true);render()}
 })();
 </script></body></html>
