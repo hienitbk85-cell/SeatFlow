@@ -264,7 +264,7 @@ function placePop(){
       const sd=add("select",null,null),sn=add("select",null,null),bt=add("button","btn",null);bt.textContent="Bố trí vào ghế";[sd,sn].forEach(e=>{e.style.cssText="width:100%;margin-top:8px"});
       const seated=new Set(Object.keys(seats).map(k=>seats[k].uid));
       fillSel(sd,"-- Chọn phòng ban --",DEPTS);sd.value=vipSel.d;
-      const fn=()=>{const d=sd.value,names=ROSTER.filter(r=>r[0]===d&&!seated.has(sid(r[0],r[1]))).map(r=>r[1]).sort((a,b)=>given(a).localeCompare(given(b),"vi")||a.localeCompare(b,"vi"));fillSel(sn,d?"-- Chọn cán bộ (chưa có chỗ) --":"-- Chọn phòng ban trước --",names);sn.disabled=!d;if(vipSel.d===d&&names.includes(vipSel.n))sn.value=vipSel.n};
+      const fn=()=>{const d=sd.value,names=ROSTER.filter(r=>r[0]===d&&!seated.has(sid(r[0],r[1]))).map(r=>r[1]).sort((a,b)=>d==="Ban Giám Đốc"?0:given(a).localeCompare(given(b),"vi")||a.localeCompare(b,"vi"));fillSel(sn,d?"-- Chọn cán bộ (chưa có chỗ) --":"-- Chọn phòng ban trước --",names);sn.disabled=!d;if(vipSel.d===d&&names.includes(vipSel.n))sn.value=vipSel.n};
       fn();sd.onchange=()=>{vipSel={d:sd.value,n:""};fn()};sn.onchange=()=>{vipSel.n=sn.value};bt.style.marginTop="8px";
       bt.onclick=()=>vipAssign(popId,sd.value,sn.value)}
     else add("div","pr",lt==="extra"?"Bàn dự phòng chỉ mở đặt chỗ khi tất cả ghế các bàn chính đã được đặt.":"Ghế dành riêng, không đặt được.").style.marginTop="10px"}
@@ -340,7 +340,7 @@ function vmsg(t,err){const m=$("vm");m.textContent=t;m.style.color=err?"var(--rd
 function fillSel(sel,ph,items){sel.textContent="";const o0=document.createElement("option");o0.value="";o0.textContent=ph;sel.appendChild(o0);items.forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;sel.appendChild(o)})}
 const given=n=>n.split(" ").pop();
 fillSel($("vu"),"-- Chọn phòng ban --",DEPTS);fillSel($("vn"),"-- Chọn phòng ban trước --",[]);
-$("vu").onchange=()=>{const d=$("vu").value,names=ROSTER.filter(r=>r[0]===d).map(r=>r[1]).sort((a,b)=>given(a).localeCompare(given(b),"vi")||a.localeCompare(b,"vi"));
+$("vu").onchange=()=>{const d=$("vu").value,names=ROSTER.filter(r=>r[0]===d).map(r=>r[1]).sort((a,b)=>d==="Ban Giám Đốc"?0:given(a).localeCompare(given(b),"vi")||a.localeCompare(b,"vi"));
   fillSel($("vn"),d?"-- Chọn tên cán bộ --":"-- Chọn phòng ban trước --",names);$("vn").disabled=!d;vmsg("")};
 $("vb").onclick=()=>{
   const d=$("vu").value,n=$("vn").value;if(!d||!n){vmsg("Vui lòng chọn phòng ban và tên cán bộ.",true);return}
