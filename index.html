@@ -309,22 +309,22 @@ $("xl").onclick=async()=>{
   const p2=n=>String(n).padStart(2,"0"),dOf=v=>{if(!v)return"";const d=new Date(v);return p2(d.getDate())+"/"+p2(d.getMonth()+1)+"/"+d.getFullYear()},hOf=v=>{if(!v)return"";const d=new Date(v);return p2(d.getHours())+":"+p2(d.getMinutes())+":"+p2(d.getSeconds())},tm=v=>v?dOf(v)+" "+hOf(v):"",kind=k=>({vip:"VIP",extra:"Dự phòng"})[lockedMap[nm(k)]]||"Thường";
   const rows=[["STT","Phòng ban","Họ và tên","Bàn","Ghế","Loại bàn","Hình thức","Thời gian đặt"]];
   Object.keys(seats).sort((a,b)=>a.localeCompare(b,"vi",{numeric:true})).forEach(k=>{const s=seats[k],sn=seatName(nm(k)).split(" · ");
-    rows.push([rows.length,sf(s.unit),sf(s.name),sn[0],(sn[1]||"").replace("Ghế ",""),kind(k),s.vipBy?"Được bố trí":"Tự đặt",s.vipBy?"Được bố trí":(tm(s.at)||"Không có dữ liệu")])});
+    rows.push([rows.length,sf(s.unit),sf(s.name),sn[0],(sn[1]||"").replace("Ghế ",""),kind(k),s.vipBy?"Được bố trí":"Tự đặt",s.vipBy?"Được bố trí":(s.at?new Date(s.at):"Không có dữ liệu")])});
   const dl=await claude.use("downloads");if(!dl){msg("Không tải được file ở chế độ xem này.",true);return}
   try{
     if(!window.XLSX)throw{code:"rejected_extension"};
-    const wb=XLSX.utils.book_new(),add=(r,w,n)=>{const x=XLSX.utils.aoa_to_sheet(r);x["!cols"]=w.map(c=>({wch:c}));XLSX.utils.book_append_sheet(wb,x,n)};
+    const wb=XLSX.utils.book_new(),add=(r,w,n)=>{const x=XLSX.utils.aoa_to_sheet(r,{cellDates:true});Object.keys(x).forEach(a=>{if(a[0]!=="!"&&x[a].v instanceof Date){x[a].t="d";x[a].z="dd/mm/yyyy hh:mm:ss"}});x["!cols"]=w.map(c=>({wch:c}));XLSX.utils.book_append_sheet(wb,x,n)};
     add(rows,[6,30,28,14,8,12,14,22],"Đã đặt ghế");
     const fr=[["STT","Bàn","Ghế","Loại bàn"]];(lastL||[]).forEach(p=>{if(!seats[key(p.id)]){const sn=seatName(p.id).split(" · ");fr.push([fr.length,sn[0],(sn[1]||"").replace("Ghế ",""),({vip:"VIP",extra:"Dự phòng",guest:"Khách mời"})[p.lk]||"Thường"])}});add(fr,[6,14,8,14],"Ghế còn trống");
     const seatOf={};Object.keys(seats).forEach(k=>{seatOf[seats[k].uid]=k});
     const nb=[["STT","Phòng ban","Họ và tên"]],rr=[["STT","Phòng ban","Họ và tên","Ghế đã đặt","Hình thức","Thời gian đặt"]];
     STAFF.forEach(r=>{const k=seatOf[r.uid];if(!k)nb.push([nb.length,sf(r.unit),sf(r.name)]);
-      rr.push([rr.length,sf(r.unit),sf(r.name),k?seatName(nm(k)):"Chưa đặt",k?(seats[k].vipBy?"Được bố trí":"Tự đặt"):"",k?(seats[k].vipBy?"Được bố trí":tm(seats[k].at)):""])});
+      rr.push([rr.length,sf(r.unit),sf(r.name),k?seatName(nm(k)):"Chưa đặt",k?(seats[k].vipBy?"Được bố trí":"Tự đặt"):"",k?(seats[k].vipBy?"Được bố trí":(seats[k].at?new Date(seats[k].at):"")):""])});
     add(nb,[6,30,28],"Chưa đặt ghế");add(rr,[6,30,28,20,14,22],"Tất cả cán bộ");
     await dl.save({filename:"danh-sach-dat-ghe.xlsx",data:XLSX.write(wb,{bookType:"xlsx",type:"array"})});msg("Đã tải file Excel.")
   }catch(e){
     if(e&&(e.code==="rejected_extension"||e.code==="extension_not_enabled")){
-      try{const csv="\ufeff"+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\r\n");
+      try{const csv="\ufeff"+rows.map(r=>r.map(c=>'"'+String(c instanceof Date?tm(c.getTime()):c).replace(/"/g,'""')+'"').join(",")).join("\r\n");
         await dl.save({filename:"danh-sach-dat-ghe.csv",data:csv});msg("Đã tải file .csv (mở được bằng Excel).")}catch(e2){msg("Không tải được file.",true)}
     }else msg(e&&e.code==="declined"?"Bạn đã hủy tải file.":"Không tải được file.",true)}
 };
