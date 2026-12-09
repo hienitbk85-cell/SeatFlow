@@ -364,7 +364,7 @@ $("lo").onclick=()=>{doLogout();editing=false;registering=false;vmsg("Bạn đã
 function em(){return isAdmin&&location.hash==="#quan-tri"&&cfg.type==="round"}
 function makeTables(n,k,gap,ex,nv){gap=gap==null?90:gap;ex=ex==null?3:ex;nv=nv==null?10:nv;const ring=Math.max(36,k*28/(2*Math.PI)),a=[],tot=n+ex;
   for(let i=0;i<tot;i++){const r=Math.floor(i/5),cnt=Math.min(5,tot-5*r);a.push({id:i+1,x:Math.round(44+122.4*(((r%2===1)?cnt-1-(i%5):(i%5))+(5-cnt)/2+.5)),y:Math.round(8+290+ring+gap+r*(2*ring+50)),t:[2,3,4,7,8].includes(i+1)?"vip":[26,29].includes(i+1)?"extra":"std",n:k})}return a}
-const VIPORD=[4,2,3,7,8];
+const VIPORD=[3,4,2,7,8];
 function tbLabel(t){if(t.t==="vip"){const j=VIPORD.indexOf(t.id);if(j>=0)return "VIP"+(j+1)}const same=(cfg.tables||[]).filter(x=>x.t===t.t).sort((a,b)=>a.id-b.id),i=same.findIndex(x=>x.id===t.id)+1,p={vip:"VIP",guest:"KM ",extra:"Bàn ",std:"Bàn "}[t.t]||"Bàn ";return (t.t==="std"||t.t==="extra")?"Bàn "+t.id:p+i}
 function seatName(id){const m=/^T(\d+)-(\d+)$/.exec(id);if(m&&cfg.tables){const t=cfg.tables.find(x=>x.id===+m[1]);if(t)return tbLabel(t)+" · Ghế "+m[2]}return "Ghế "+id}
 function svgPt(e){const sv=$("mapw").querySelector("svg"),p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(sv.getScreenCTM().inverse())}
