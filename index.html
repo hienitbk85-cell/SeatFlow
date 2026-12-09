@@ -220,7 +220,7 @@ function render(){
   $("pl").className="pill"+(cfg.open?"":" off");$("plt").textContent=cfg.open?"Đang mở đặt chỗ":"Đã đóng đặt chỗ";
   const mk=myKey();$("ind").textContent=mk?(mk.startsWith(cfg.type+"_")?seatName(nm(mk)).replace(/^Ghế /,""):nm(mk)):"—";
   $("fm").style.display=mk?"none":"block";$("mi").style.display=mk?"block":"none";
-  if(mk){const s=seats[mk];$("mi1").textContent="";[["Ghế",mk.startsWith(cfg.type+"_")?seatName(nm(mk)).replace(/^Ghế /,""):nm(mk)],["Họ tên",s.name],["Phòng ban",s.unit||"–"]].forEach(r=>{const d=document.createElement("div"),b=document.createElement("b");b.textContent=r[1];d.append(r[0]+": ",b);$("mi1").appendChild(d)})}
+  if(mk){const s=seats[mk];$("mi1").textContent="";[["Ghế",mk.startsWith(cfg.type+"_")?seatName(nm(mk)).replace(/^Ghế /,""):nm(mk)],["Họ tên",s.name],["Phòng ban",s.unit||"–"],["Ngày giờ đặt",fullWhen(s)]].forEach(r=>{const d=document.createElement("div"),b=document.createElement("b");b.textContent=r[1];d.append(r[0]+": ",b);$("mi1").appendChild(d)})}
   $("sel").textContent=pick?"Đang chọn: "+seatName(pick):"Chọn một ghế trống trên sơ đồ";
   $("bk").disabled=!pick||!cfg.open||!db;
   const admL=isAdmin&&location.hash==="#quan-tri",keys=(admL?Object.keys(seats):[...ids].filter(k=>seats[k])).sort((a,b)=>a.localeCompare(b,"vi",{numeric:true}));
@@ -258,6 +258,7 @@ function placePop(){
   const t=add("div","pt",seatName(popId)),x=add("button",null,"×",t);x.onclick=()=>{popId=null;if(zoom>1){setZoom(1)}else render()};
   if(s){const n=add("div","pn"),a=add("div","av",(s.name||"?").trim().slice(-1).toUpperCase(),n);add("span",null,s.name,n);
     add("div","pr",s.unit||"");
+    {const w=add("div","pr","Ngày giờ đặt: ");add("b",null,fullWhen(s),w)}
     add("div","bdg "+(s.uid===uid?"m":"k"),s.uid===uid?"Ghế của bạn":"🔒 Ghế đã được đặt");
     if((s.uid===uid&&canCancel(s))||(isAdmin&&location.hash==="#quan-tri")||(lockedMap[popId]==="vip"&&vipMgr())){const b=add("button","btn o",s.uid===uid&&!s.vipBy?"Hủy đặt chỗ":(s.vipBy?"Bỏ bố trí":"Xóa đặt chỗ"));b.onclick=()=>release(key(popId))}else if(s.uid===uid){add("div","pr","Ghế đã khóa sau "+cancelMin()+" phút, không thể hủy.").style.marginTop="10px"}}
   else if(lockedMap[popId]){const lt=lockedMap[popId];add("div","bdg k","🔒 Ghế "+(lt==="vip"?"bàn VIP":lt==="extra"?"bàn dự phòng":"bàn khách mời")).style.margin="12px 0 0";if(lt==="vip"&&vipMgr()){add("div","pr","Bố trí cán bộ vào ghế này:").style.marginTop="10px";
@@ -351,6 +352,7 @@ $("vb").onclick=()=>{
   reg=s;uid=s.uid;sessSet(uid);vmsg("");pick=popId=null;render()};
 ["pointerdown","keydown"].forEach(ev=>window.addEventListener(ev,()=>{const o=sessGet();if(reg&&o&&Date.now()-o.t<IDLE&&Date.now()-o.t>10000)sessSet(o.id)},{passive:true}));
 setInterval(()=>{if(reg&&!sessOk())render()},20000);
+const fullWhen=v=>v&&v.vipBy?"Được bố trí bởi ban tổ chức":(v&&v.at?new Date(v.at).toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",second:"2-digit",day:"2-digit",month:"2-digit",year:"numeric",hour12:false}):"Không có dữ liệu thời gian");
 const whenOf=v=>v?(v.vipBy?"Được bố trí":(v.at?new Date(v.at).toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit",year:"numeric"}):"")):"";
 function renderUsers(on){$("uc").style.display=on?"block":"none";if(!on)return;
   const q=nk($("us").value),seatBy={};Object.keys(seats).forEach(k=>{seatBy[seats[k].uid]=k});
