@@ -281,10 +281,10 @@ function vipMgr(){const m=reg&&STAFF_BY[uid];return (!!m&&VIPM.includes(nk(m.nam
 async function vipAssign(pk,d,n){const st=d&&n&&STAFF_BY[sid(d,n)];if(!st){msg("Vui lòng chọn phòng ban và cán bộ.",true);return}
   if(!vipMgr()||lockedMap[pk]!=="vip"){msg("Bạn không có quyền bố trí ghế này.",true);return}
   if(Object.keys(seats).some(k=>seats[k].uid===st.uid)){msg(st.name+" đã có chỗ ngồi.",true);render();return}
-  try{const r=await col.doc(key(pk)).acquire({holder:uid,data:{uid:st.uid,name:st.name,unit:st.unit,at:0,vipBy:uid}});
+  try{const r=await col.doc(key(pk)).acquire({holder:uid,data:{uid:st.uid,name:st.name,unit:st.unit,at:Date.now(),vipBy:uid}});
     if(r&&r.acquired===false)msg(seatName(pk)+" đã có người.",true);else{msg("Đã bố trí "+st.name+" vào "+seatName(pk)+".");vipSel={d,n:""};popId=null}}
   catch(e){msg("Không bố trí được: "+(e.message||"lỗi"),true)}render()}
-let LOCK_MS=1800000;const cancelMin=()=>Math.round(LOCK_MS/60000),canCancel=s=>!!s&&(Date.now()-(s.at||0)<LOCK_MS);
+let LOCK_MS=1800000;const cancelMin=()=>Math.round(LOCK_MS/60000),canCancel=s=>!!s&&!s.vipBy&&(Date.now()-(s.at||0)<LOCK_MS);
 function relUI(){const mk=myKey(),s=mk&&seats[mk],b=$("rel");if(!s)return;const left=LOCK_MS-(Date.now()-(s.at||0));
   if(left>0){b.disabled=false;b.textContent="Hủy đặt chỗ (còn "+Math.floor(left/60000)+":"+String(Math.floor(left%60000/1000)).padStart(2,"0")+")"}
   else{b.disabled=true;b.textContent="Ghế đã khóa, không thể hủy"}}
@@ -309,7 +309,7 @@ $("xl").onclick=async()=>{
   const p2=n=>String(n).padStart(2,"0"),dOf=v=>{if(!v)return"";const d=new Date(v);return p2(d.getDate())+"/"+p2(d.getMonth()+1)+"/"+d.getFullYear()},hOf=v=>{if(!v)return"";const d=new Date(v);return p2(d.getHours())+":"+p2(d.getMinutes())+":"+p2(d.getSeconds())},tm=v=>v?dOf(v)+" "+hOf(v):"",kind=k=>({vip:"VIP",extra:"Dự phòng"})[lockedMap[nm(k)]]||"Thường";
   const rows=[["STT","Phòng ban","Họ và tên","Bàn","Ghế","Loại bàn","Hình thức","Thời gian đặt"]];
   Object.keys(seats).sort((a,b)=>a.localeCompare(b,"vi",{numeric:true})).forEach(k=>{const s=seats[k],sn=seatName(nm(k)).split(" · ");
-    rows.push([rows.length,sf(s.unit),sf(s.name),sn[0],(sn[1]||"").replace("Ghế ",""),kind(k),s.vipBy?"Được bố trí":"Tự đặt",s.vipBy?"Được bố trí":(s.at?new Date(s.at):"Không có dữ liệu")])});
+    rows.push([rows.length,sf(s.unit),sf(s.name),sn[0],(sn[1]||"").replace("Ghế ",""),kind(k),s.vipBy?"Được bố trí":"Tự đặt",s.at?new Date(s.at):"Không có dữ liệu"])});
   const dl=await claude.use("downloads");if(!dl){msg("Không tải được file ở chế độ xem này.",true);return}
   try{
     if(!window.XLSX)throw{code:"rejected_extension"};
@@ -319,7 +319,7 @@ $("xl").onclick=async()=>{
     const seatOf={};Object.keys(seats).forEach(k=>{seatOf[seats[k].uid]=k});
     const nb=[["STT","Phòng ban","Họ và tên"]],rr=[["STT","Phòng ban","Họ và tên","Ghế đã đặt","Hình thức","Thời gian đặt"]];
     STAFF.forEach(r=>{const k=seatOf[r.uid];if(!k)nb.push([nb.length,sf(r.unit),sf(r.name)]);
-      rr.push([rr.length,sf(r.unit),sf(r.name),k?seatName(nm(k)):"Chưa đặt",k?(seats[k].vipBy?"Được bố trí":"Tự đặt"):"",k?(seats[k].vipBy?"Được bố trí":(seats[k].at?new Date(seats[k].at):"")):""])});
+      rr.push([rr.length,sf(r.unit),sf(r.name),k?seatName(nm(k)):"Chưa đặt",k?(seats[k].vipBy?"Được bố trí":"Tự đặt"):"",k?(seats[k].at?new Date(seats[k].at):"Không có dữ liệu"):""])});
     add(nb,[6,30,28],"Chưa đặt ghế");add(rr,[6,30,28,20,14,22],"Tất cả cán bộ");
     await dl.save({filename:"danh-sach-dat-ghe.xlsx",data:XLSX.write(wb,{bookType:"xlsx",type:"array"})});msg("Đã tải file Excel.")
   }catch(e){
@@ -353,8 +353,8 @@ $("vb").onclick=()=>{
   reg=s;uid=s.uid;sessSet(uid);vmsg("");pick=popId=null;render()};
 ["pointerdown","keydown"].forEach(ev=>window.addEventListener(ev,()=>{const o=sessGet();if(reg&&o&&Date.now()-o.t<IDLE&&Date.now()-o.t>10000)sessSet(o.id)},{passive:true}));
 setInterval(()=>{if(reg&&!sessOk())render()},20000);
-const fullWhen=v=>v&&v.vipBy?"Được bố trí bởi ban tổ chức":(v&&v.at?new Date(v.at).toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",second:"2-digit",day:"2-digit",month:"2-digit",year:"numeric",hour12:false}):"Không có dữ liệu thời gian");
-const whenOf=v=>v?(v.vipBy?"Được bố trí":(v.at?new Date(v.at).toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit",year:"numeric"}):"")):"";
+const fullWhen=v=>(v&&v.at?new Date(v.at).toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",second:"2-digit",day:"2-digit",month:"2-digit",year:"numeric",hour12:false})+(v.vipBy?" (được bố trí)":""):"Không có dữ liệu thời gian");
+const whenOf=v=>v?((v.at?new Date(v.at).toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit",year:"numeric"}):"")):"";
 function renderUsers(on){$("uc").style.display=on?"block":"none";if(!on)return;
   const q=nk($("us").value),seatBy={};Object.keys(seats).forEach(k=>{seatBy[seats[k].uid]=k});
   const arr=STAFF.filter(s=>!q||nk(s.name+" "+s.unit).includes(q)),nb=STAFF.filter(s=>seatBy[s.uid]).length;
