@@ -47,8 +47,88 @@
       }
     };
   }
+  // GIẢM LƯỢT ĐỌC: toàn bộ ghế đã đặt gom trong MỘT tài liệu seatmap/all (trường s: {mã ghế: thông tin}).
+  // Mở trang chỉ tốn 1 lượt đọc thay vì hàng trăm. Ghế cũ (bộ sưu tập "seats") được chuyển sang một lần khi chưa có seatmap/all.
+  var AGG = fs.doc("seatmap/all");
+  var legacyMode = false;
+  function migrate() {
+    return AGG.get().then(function (s) {
+      if (s.exists) return;
+      return fs.collection("seats").get().then(function (q) {
+        var m = {};
+        q.forEach(function (d) { var v = d.data(); if (v && v.uid) m[d.id] = v; });
+        return fs.runTransaction(function (t) {
+          return t.get(AGG).then(function (x) { if (!x.exists) t.set(AGG, { s: m }); });
+        });
+      });
+    });
+  }
+  var migrated = null;
+  // Nếu Rules chưa cho phép seatmap thì tự quay về cách cũ (mỗi ghế một tài liệu) để trang vẫn chạy.
+  function ensure() {
+    return migrated || (migrated = migrate().catch(function (e) {
+      if (e && e.code === "permission-denied") { legacyMode = true; banner("Chưa cập nhật Firestore Rules mới (seatmap) – đang dùng chế độ cũ, tốn nhiều lượt đọc."); }
+      else migrated = null;
+    }));
+  }
+  var legacyC = fs.collection("seats");
+  var legacyCol = {
+    doc: function (id) { return docWrap(legacyC.doc(id)); },
+    onSnapshot: function (a, b) { return legacyC.onSnapshot(a, b); }
+  };
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function txRetry(fn, n) {
+    return fs.runTransaction(fn).catch(function (e) {
+      if (n > 0 && e && (e.code === "aborted" || e.code === "failed-precondition" || e.code === "unavailable")) return sleep(150 + Math.random() * 450).then(function () { return txRetry(fn, n - 1); });
+      throw e;
+    });
+  }
+  var seatsCol = {
+    doc: function (id) {
+      return {
+        get: function () { return AGG.get().then(function (s) { var v = s.exists && (s.data().s || {})[id]; return { exists: !!v, data: function () { return v; } }; }); },
+        delete: function () {
+          return ensure().then(function () {
+            if (legacyMode) return legacyCol.doc(id).delete();
+            return txRetry(function (t) {
+              return t.get(AGG).then(function (x) {
+                if (!x.exists) return;
+                var m = Object.assign({}, x.data().s || {}); delete m[id]; t.set(AGG, { s: m });
+              });
+            }, 6);
+          });
+        },
+        acquire: function (o) {
+          return ensure().then(function () {
+            if (legacyMode) return legacyCol.doc(id).acquire(o);
+            return txRetry(function (t) {
+              return t.get(AGG).then(function (x) {
+                var m = x.exists ? Object.assign({}, x.data().s || {}) : {};
+                if (m[id]) return { acquired: false };
+                m[id] = o.data; t.set(AGG, { s: m });
+                return { acquired: true };
+              });
+            }, 6);
+          });
+        }
+      };
+    },
+    onSnapshot: function (a, b) {
+      var off = function () {}, dead = false;
+      ensure().then(function () {
+        if (dead) return;
+        if (legacyMode) { off = legacyCol.onSnapshot(a, b); return; }
+        off = AGG.onSnapshot(function (snap) {
+          var m = snap.exists ? (snap.data().s || {}) : {};
+          a({ docs: Object.keys(m).map(function (id) { return { id: id, data: function () { return m[id]; } }; }) });
+        }, b);
+      });
+      return function () { dead = true; off(); };
+    }
+  };
   var db = {
     collection: function (n) {
+      if (n === "seats") return seatsCol;
       var c = fs.collection(n);
       return {
         doc: function (id) { return docWrap(c.doc(id)); },

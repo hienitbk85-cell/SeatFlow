@@ -13,6 +13,11 @@ service cloud.firestore {
       allow create, update: if signedIn();
       allow delete: if isAdmin();
     }
+    match /seatmap/{d} {
+      allow read: if true;
+      allow create, update: if signedIn();
+      allow delete: if isAdmin();
+    }
     match /seats/{d} {
       allow read: if true;
       allow create: if signedIn();
