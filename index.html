@@ -226,7 +226,7 @@ function render(){
   const admL=isAdmin&&location.hash==="#quan-tri",keys=(admL?Object.keys(seats):[...ids].filter(k=>seats[k])).sort((a,b)=>a.localeCompare(b,"vi",{numeric:true}));
   $("cnt").textContent=keys.length;const ls=$("ls");ls.textContent="";
   keys.forEach(k=>{const d=document.createElement("div"),a=document.createElement("span"),b=document.createElement("span");
-    a.textContent=(admL?(LN[k.slice(0,k.indexOf("_"))]||"")+" ":"")+seatName(nm(k))+" · "+seats[k].name;b.textContent=seats[k].unit||"";b.style.color="var(--mu)";d.append(a,b);if(admL){const x=document.createElement("button");x.textContent="Bỏ chọn";x.className="btn o";x.style.cssText="width:auto;margin:0 0 0 8px;padding:2px 10px;font-size:12px";x.onclick=()=>release(k);b.appendChild(x)}ls.appendChild(d)});
+    a.textContent=(admL?(LN[k.slice(0,k.indexOf("_"))]||"")+" ":"")+seatName(nm(k))+" · "+seats[k].name;b.textContent=(seats[k].unit||"")+(whenOf(seats[k])?" · "+whenOf(seats[k]):"");b.style.color="var(--mu)";d.append(a,b);if(admL){const x=document.createElement("button");x.textContent="Bỏ chọn";x.className="btn o";x.style.cssText="width:auto;margin:0 0 0 8px;padding:2px 10px;font-size:12px";x.onclick=()=>release(k);b.appendChild(x)}ls.appendChild(d)});
   const am=isAdmin&&location.hash==="#quan-tri";$("adm").style.display=am?"block":"none";$("lc").style.display=am?"block":"none";
   $("pal").style.display=em()?"block":"none";
   if(em()){const st=(cfg.tables||[]).find(t=>t.id===selTb);$("tsel").textContent=st?"Đang chọn: "+tbLabel(st):"Chưa chọn bàn (bấm vào một bàn trên sơ đồ)";
@@ -351,6 +351,7 @@ $("vb").onclick=()=>{
   reg=s;uid=s.uid;sessSet(uid);vmsg("");pick=popId=null;render()};
 ["pointerdown","keydown"].forEach(ev=>window.addEventListener(ev,()=>{const o=sessGet();if(reg&&o&&Date.now()-o.t<IDLE&&Date.now()-o.t>10000)sessSet(o.id)},{passive:true}));
 setInterval(()=>{if(reg&&!sessOk())render()},20000);
+const whenOf=v=>v?(v.vipBy?"Được bố trí":(v.at?new Date(v.at).toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit",year:"numeric"}):"")):"";
 function renderUsers(on){$("uc").style.display=on?"block":"none";if(!on)return;
   const q=nk($("us").value),seatBy={};Object.keys(seats).forEach(k=>{seatBy[seats[k].uid]=k});
   const arr=STAFF.filter(s=>!q||nk(s.name+" "+s.unit).includes(q)),nb=STAFF.filter(s=>seatBy[s.uid]).length;
@@ -358,7 +359,7 @@ function renderUsers(on){$("uc").style.display=on?"block":"none";if(!on)return;
   if(!arr.length){ul.textContent="Không có cán bộ phù hợp.";return}
   arr.forEach((r,i)=>{const d=document.createElement("div"),a=document.createElement("span"),b=document.createElement("span"),sk=seatBy[r.uid];
     a.textContent=(i+1)+". "+r.name+" · "+r.unit;
-    b.textContent=sk?seatName(nm(sk)):"Chưa đặt";b.style.color=sk?"var(--gr)":"var(--mu)";b.style.whiteSpace="nowrap";
+    b.textContent=sk?seatName(nm(sk))+(whenOf(seats[sk])?" · "+whenOf(seats[sk]):""):"Chưa đặt";b.style.color=sk?"var(--gr)":"var(--mu)";b.style.whiteSpace="nowrap";
     if(sk){const x=document.createElement("button");x.textContent="Bỏ chọn";x.className="btn o";x.style.cssText="width:auto;margin:0 0 0 8px;padding:2px 10px;font-size:12px";x.onclick=()=>release(sk);b.appendChild(x)}
     d.append(a,b);ul.appendChild(d)})}
 $("us").oninput=()=>renderUsers(true);
